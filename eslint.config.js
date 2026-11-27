@@ -1,26 +1,17 @@
-const { defineConfig } = require("eslint/config");
-const expoConfig = require("eslint-config-expo/flat");
+const { defineConfig } = require('eslint/config');
+const expoConfig = require('eslint-config-expo/flat');
+const prettierConfig = require('eslint-config-prettier/flat');
 
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: [
-      "dist/**",
-      ".expo/**",
-      "node_modules/**",
-      "coverage/**",
-      "expo-env.d.ts",
-    ],
+    ignores: ['dist/**', '.expo/**', 'node_modules/**', 'coverage/**', 'expo-env.d.ts'],
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ['src/**/*.{ts,tsx}'],
     rules: {
-      "no-console": [
-        "warn",
-        {
-          allow: ["warn", "error"],
-        },
-      ],
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
+  prettierConfig,
 ]);
