@@ -1,321 +1,247 @@
-# Arquitetura — Maneja Lite Frontend
+# Guia de contribuição — Maneja Lite
 
-## 1. Visão geral
+Este documento estabelece os padrões e as orientações de desenvolvimento do Maneja Lite Frontend, com o objetivo de garantir a organização, a qualidade do código e a colaboração entre os integrantes da equipe.
 
-O Maneja Lite Frontend utiliza uma arquitetura Feature-Based, organizando o código-fonte em módulos relacionados às funcionalidades de negócio.
+## 1. Fluxo de desenvolvimento
 
-A arquitetura estabelece uma separação clara entre navegação, funcionalidades, infraestrutura, componentes compartilhados e identidade visual, facilitando a manutenção, a colaboração e a evolução da aplicação.
+O projeto utiliza Git e GitHub para versionamento e integração das funcionalidades.
 
-## 2. Objetivos arquiteturais
+### 1.1. Organização das branches
 
-- Promover a separação de responsabilidades.
-- Organizar o código por funcionalidades.
-- Reduzir o acoplamento entre os módulos.
-- Facilitar a reutilização de componentes.
-- Centralizar configurações de infraestrutura.
-- Facilitar a manutenção e a evolução do sistema.
-- Permitir o desenvolvimento paralelo das funcionalidades.
-- Evitar complexidade arquitetural desnecessária.
+| Branch | Responsabilidade |
+|---|---|
+| `main` | Versão estável e entregável do projeto. |
+| `develop` | Integração das funcionalidades em desenvolvimento. |
+| `feature/*` | Desenvolvimento de novas funcionalidades. |
+| `fix/*` | Correção de problemas identificados. |
+| `refactor/*` | Reorganização e melhoria do código existente. |
+| `docs/*` | Criação e atualização da documentação. |
 
-## 3. Estrutura de diretórios
+As branches de trabalho devem ser criadas a partir da `develop` atualizada.
 
-A estrutura inicial do código-fonte está organizada da seguinte maneira:
+```bash
+git switch develop
+git pull origin develop
+git switch -c feature/nome-da-funcionalidade
+```
+
+Exemplos de branches:
 
 ```text
-src/
-├── app/
-│   ├── _layout.tsx
-│   └── index.tsx
-├── features/
-├── infrastructure/
-│   ├── api/
-│   └── storage/
-├── shared/
-│   ├── components/
-│   ├── providers/
-│   └── utils/
-└── styles/
+feature/project-setup
+feature/auth
+feature/groups
+feature/lands
+feature/occupations
+fix/login-validation
+refactor/shared-components
+docs/update-readme
 ```
 
-## 4. Responsabilidades dos diretórios
+Não devem ser realizadas alterações diretamente na `main` durante o desenvolvimento das funcionalidades.
 
-### 4.1. App
+## 2. Padronização de commits
+
+O projeto utiliza o padrão Conventional Commits, com descrições objetivas e escritas em português.
+
+### 2.1. Estrutura
 
 ```text
-src/app/
+tipo: descrição da alteração
 ```
 
-Responsável pelo gerenciamento das rotas, layouts e navegação da aplicação por meio do Expo Router.
+### 2.2. Tipos de commit
 
-Os arquivos de rota devem delegar a implementação das interfaces às respectivas funcionalidades, evitando concentrar regras de negócio e comunicação HTTP diretamente nessa camada.
+| Tipo | Finalidade |
+|---|---|
+| `feat` | Implementação de uma funcionalidade. |
+| `fix` | Correção de um problema. |
+| `refactor` | Reorganização do código sem alteração de comportamento. |
+| `chore` | Configurações, dependências e tarefas de manutenção. |
+| `docs` | Alterações na documentação. |
+| `style` | Alterações exclusivamente relacionadas à formatação do código. |
+| `test` | Criação ou atualização de testes. |
+| `perf` | Melhorias de desempenho. |
+| `ci` | Configurações de integração contínua. |
+| `build` | Alterações relacionadas ao processo de build. |
 
-### 4.2. Features
+### 2.3. Exemplos
 
 ```text
-src/features/
+feat: implementa cadastro de grupos
+fix: corrige validação do formulário de login
+chore: configura dependências do projeto
+refactor: reorganiza componentes compartilhados
+docs: atualiza documentação da API
+test: adiciona testes de validação dos formulários
 ```
 
-Responsável por concentrar os módulos relacionados às funcionalidades de negócio.
+Os commits devem possuir responsabilidades bem definidas, evitando agrupar alterações não relacionadas em um único registro.
 
-Cada feature poderá possuir seus próprios componentes, telas, hooks, serviços, schemas, tipos e stores, conforme sua necessidade.
+## 3. Padrões de código
 
-Funcionalidades previstas:
+### 3.1. Nomenclatura
 
-- Autenticação.
-- Dashboard.
-- Gerenciamento de grupos.
-- Gerenciamento de terrenos.
-- Gerenciamento de ocupações.
-- Histórico de movimentações.
+| Elemento | Convenção | Exemplo |
+|---|---|---|
+| Componentes | PascalCase | `GroupCard.tsx` |
+| Telas | PascalCase | `GroupsScreen.tsx` |
+| Hooks | camelCase com prefixo `use` | `useGroups.ts` |
+| Serviços | camelCase com sufixo `.service` | `groups.service.ts` |
+| Schemas | camelCase com sufixo `.schema` | `group.schema.ts` |
+| Tipos | camelCase com sufixo `.types` | `group.types.ts` |
+| Variáveis e funções | camelCase | `handleSubmit` |
+| Interfaces e tipos | PascalCase | `Group`, `GroupFormProps` |
+| Constantes globais | UPPER_SNAKE_CASE | `API_URL` |
+| Rotas do Expo Router | Convenções do Expo Router | `index.tsx`, `_layout.tsx`, `[id].tsx` |
 
-### 4.3. Infrastructure
+### 3.2. Organização do código
+
+- Utilizar TypeScript em todos os arquivos relacionados à aplicação.
+- Evitar o uso desnecessário de `any`.
+- Priorizar componentes pequenos e reutilizáveis.
+- Manter as regras específicas dentro das respectivas funcionalidades.
+- Evitar concentrar lógica de negócio nos arquivos de rotas.
+- Centralizar a comunicação HTTP na infraestrutura da aplicação.
+- Utilizar o alias `@/` para importações internas a partir de `src/`.
+- Evitar duplicação desnecessária de código.
+- Respeitar a arquitetura documentada em [ARCHITECTURE.md](./ARCHITECTURE.md).
+- Utilizar o padrão barrel exports para exportações de arquivos.
+
+### 3.3. Estilização
+
+O projeto utiliza NativeWind para estilização dos componentes.
+
+- Priorizar classes utilitárias do NativeWind.
+- Utilizar os padrões visuais definidos pelo projeto.
+- Reutilizar componentes compartilhados quando possível.
+- Evitar a duplicação de estilos.
+- Utilizar estilos nativos quando necessário, especialmente em situações não atendidas pelo NativeWind.
+
+## 4. Qualidade de código
+
+O projeto utiliza ESLint, Prettier e TypeScript para garantir a consistência e a qualidade do código-fonte.
+
+### 4.1. Comandos disponíveis
+
+| Comando | Descrição |
+|---|---|
+| `npm run lint` | Executa a análise estática do código. |
+| `npm run lint:fix` | Corrige automaticamente problemas suportados pelo ESLint. |
+| `npm run typecheck` | Verifica a tipagem do código. |
+| `npm run format` | Formata os arquivos do projeto. |
+| `npm run format:check` | Verifica a formatação dos arquivos. |
+| `npm run check` | Executa as verificações de qualidade. |
+
+Antes de abrir um Pull Request, execute:
+
+```bash
+npm run check
+```
+
+Caso sejam encontrados problemas de formatação:
+
+```bash
+npm run format
+```
+
+## 5. Gerenciamento de dependências
+
+A instalação de novas dependências deve considerar a necessidade da biblioteca, sua manutenção, segurança e compatibilidade com o Expo SDK utilizado pelo projeto.
+
+Para dependências JavaScript:
+
+```bash
+npm install nome-da-biblioteca
+```
+
+Para dependências nativas compatíveis com o Expo:
+
+```bash
+npx expo install nome-da-biblioteca
+```
+
+Após alterações nas dependências, execute:
+
+```bash
+npx expo-doctor
+npm run check
+```
+
+O arquivo `package-lock.json` deve ser versionado para garantir a consistência das instalações entre os integrantes.
+
+Não executar atualizações forçadas de dependências sem verificar os impactos sobre a compatibilidade do projeto.
+
+## 6. Segurança
+
+- Não versionar arquivos contendo credenciais ou informações sensíveis.
+- Não armazenar tokens de autenticação no AsyncStorage.
+- Utilizar SecureStore para armazenamento seguro de tokens.
+- Não desabilitar mecanismos de proteção contra dependências maliciosas.
+- Verificar regularmente as vulnerabilidades das dependências.
+- Não incluir senhas, tokens ou dados sensíveis em logs.
+- Não utilizar variáveis `EXPO_PUBLIC_` para armazenar segredos.
+
+## 7. Pull Requests
+
+As alterações realizadas nas branches de trabalho devem ser integradas à `develop` por meio de Pull Requests.
+
+### 7.1. Checklist antes da abertura
+
+- [ ] A funcionalidade foi implementada conforme os requisitos.
+- [ ] A aplicação foi executada e validada no Expo Go.
+- [ ] As verificações de qualidade foram executadas.
+- [ ] Não existem erros de TypeScript.
+- [ ] Os arquivos modificados foram revisados.
+- [ ] Os commits possuem mensagens descritivas.
+- [ ] A documentação foi atualizada, quando necessário.
+- [ ] Não existem credenciais ou informações sensíveis versionadas.
+- [ ] O Pull Request está direcionado à branch `develop`.
+
+### 7.2. Modelo de Pull Request
+
+#### Título
+
+O título do Pull Request deve seguir o padrão Conventional Commits, utilizando uma descrição objetiva, em português, que represente o objetivo principal das alterações realizadas.
+
+**Formato:**
 
 ```text
-src/infrastructure/
-├── api/
-└── storage/
+tipo(escopo): descrição das alterações
 ```
 
-Responsável pelos mecanismos técnicos compartilhados entre as funcionalidades da aplicação.
-
-#### API
+**Exemplos:**
 
 ```text
-src/infrastructure/api/
+feat(auth): implementa autenticação de usuários
 ```
 
-Responsabilidades previstas:
+O corpo do Pull Request deve seguir o modelo abaixo:
 
-- Configuração do cliente HTTP Axios.
-- Definição da URL base da API.
-- Configuração de interceptors.
-- Inclusão do token de autenticação nas requisições autenticadas.
-- Padronização do tratamento de erros HTTP.
+```markdown
+## Descrição
 
-#### Storage
+Descreva o objetivo das alterações realizadas.
 
-```text
-src/infrastructure/storage/
+## Alterações realizadas
+
+- Alteração 1
+- Alteração 2
+
+## Como testar (se houver testes)
+
+1. Passo necessário para executar.
+2. Passo necessário para validar.
 ```
 
-Responsabilidades previstas:
+Os Pull Requests das branches de trabalho devem ser direcionados à branch `develop`, enquanto os Pull Requests destinados à publicação de versões estáveis devem partir da `develop` para a `main`.
 
-- Armazenamento seguro de tokens utilizando SecureStore.
-- Persistência de preferências não sensíveis utilizando AsyncStorage.
-- Centralização das operações de leitura, escrita e remoção de dados locais.
+## 8. Contribuições individuais
 
-### 4.4. Shared
+Cada integrante deve realizar seus próprios commits e Pull Requests, permitindo a identificação das contribuições individuais.
 
-```text
-src/shared/
-├── components/
-├── providers/
-└── utils/
-```
+As responsabilidades e contribuições relevantes devem ser registradas no README, preferencialmente acompanhadas dos links para os respectivos commits ou Pull Requests.
 
-Responsável pelos recursos reutilizáveis entre diferentes funcionalidades da aplicação.
+## 9. Considerações finais
 
-#### Components
-
-Responsável pelos componentes de interface que não pertencem exclusivamente a uma funcionalidade.
-
-Exemplos previstos:
-
-- Button.
-- Input.
-- AppText.
-- Loading.
-- EmptyState.
-- ErrorState.
-- Modal.
-
-#### Providers
-
-Responsável pela configuração e composição dos providers globais utilizados pela aplicação.
-
-Exemplos previstos:
-
-- TanStack Query Provider.
-- Composição dos providers globais.
-
-#### Utils
-
-Responsável pelas funções utilitárias independentes das funcionalidades de negócio.
-
-Exemplos previstos:
-
-- Formatação de datas.
-- Formatação de valores.
-- Combinação de classes do NativeWind.
-- Manipulação de informações compartilhadas.
-
-### 4.5. Styles
-
-```text
-src/styles/
-```
-
-Responsável pelas configurações relacionadas à identidade visual da aplicação.
-
-Exemplos previstos:
-
-- Paleta de cores.
-- Tipografia.
-- Espaçamentos.
-- Tokens de design.
-
-## 5. Organização interna das funcionalidades
-
-Cada funcionalidade deve possuir uma estrutura interna adequada às suas necessidades.
-
-O exemplo abaixo representa a organização prevista para o módulo de gerenciamento de grupos:
-
-```text
-src/features/
-└── groups/
-    ├── components/
-    │   ├── GroupCard.tsx
-    │   └── GroupForm.tsx
-    ├── screens/
-    │   ├── GroupsScreen.tsx
-    │   └── CreateGroupScreen.tsx
-    ├── hooks/
-    │   ├── useGroups.ts
-    │   └── useCreateGroup.ts
-    ├── services/
-    │   └── groups.service.ts
-    ├── schemas/
-    │   └── group.schema.ts
-    └── types/
-        └── group.types.ts
-```
-
-| Diretório     | Responsabilidade                                                           |
-| ------------- | -------------------------------------------------------------------------- |
-| `components/` | Componentes específicos da funcionalidade.                                 |
-| `screens/`    | Interfaces e composição das telas.                                         |
-| `hooks/`      | Consultas, mutations e comportamentos reutilizáveis.                       |
-| `services/`   | Operações relacionadas à comunicação com a API.                            |
-| `schemas/`    | Schemas e regras de validação.                                             |
-| `types/`      | Tipos e interfaces específicos da funcionalidade.                          |
-| `stores/`     | Gerenciamento de estados específicos da funcionalidade, quando necessário. |
-
-Nem todas as funcionalidades precisam possuir todos os diretórios apresentados. A estrutura deve ser criada conforme a necessidade de cada módulo, evitando abstrações prematuras e diretórios desnecessários.
-
-## 6. Fluxo de comunicação
-
-A comunicação entre a aplicação mobile e o backend seguirá, preferencialmente, o seguinte fluxo:
-
-```mermaid
-flowchart TD
-    subgraph Frontend
-        A[Expo Router] --> B[Screen]
-        B --> C[Hook]
-        C --> D[Feature Service]
-        D --> E[Cliente HTTP Axios]
-    end
-
-    subgraph Backend
-        F[API REST] --> G[Banco de dados]
-    end
-
-    E --> F
-```
-
-### 6.1. Responsabilidades no fluxo
-
-1. O Expo Router identifica e disponibiliza a rota solicitada.
-2. A tela apresenta a interface e recebe as interações do usuário.
-3. Os hooks coordenam consultas e operações de atualização dos dados.
-4. Os serviços da feature definem as operações específicas do recurso.
-5. O cliente HTTP centraliza a comunicação com a API.
-6. A API processa a requisição e aplica as regras de negócio.
-7. O backend realiza a persistência ou consulta dos dados.
-8. A resposta retorna à aplicação, permitindo a atualização da interface.
-
-## 7. Gerenciamento de estado
-
-O projeto estabelece uma separação entre os dados provenientes do servidor, os estados locais da interface, os estados globais do cliente e os estados dos formulários.
-
-| Categoria    | Tecnologia      | Responsabilidade                                            |
-| ------------ | --------------- | ----------------------------------------------------------- |
-| Server State | TanStack Query  | Consultas, cache, mutations e atualização dos dados da API. |
-| Global State | Zustand         | Estados globais do cliente, como informações da sessão.     |
-| Local State  | React Hooks     | Estados específicos de telas e componentes.                 |
-| Form State   | React Hook Form | Gerenciamento dos valores e estados dos formulários.        |
-
-Os dados provenientes da API devem ser gerenciados pelo TanStack Query, evitando sua duplicação desnecessária em stores globais.
-
-O Zustand deve ser utilizado quando houver necessidade de compartilhar estados do cliente entre diferentes telas ou funcionalidades.
-
-## 8. Validação de dados
-
-A aplicação utilizará React Hook Form e Zod para o gerenciamento e a validação dos formulários.
-
-A integração entre essas bibliotecas será realizada por meio do `@hookform/resolvers`.
-
-Os schemas serão definidos dentro das respectivas funcionalidades, permitindo a organização das regras de validação de maneira modular.
-
-A validação no frontend busca melhorar a experiência do usuário e evitar o envio de dados inválidos, mas não substitui as validações e regras de negócio realizadas pelo backend.
-
-## 9. Comunicação com a API REST
-
-O projeto utilizará Axios para comunicação com a API REST desenvolvida na primeira etapa da disciplina.
-
-A configuração do cliente HTTP será centralizada na infraestrutura, enquanto cada funcionalidade possuirá seus próprios serviços, responsáveis pelas operações relacionadas aos respectivos recursos.
-
-O TanStack Query será utilizado para gerenciar:
-
-- Consultas de dados.
-- Cache de respostas.
-- Estados de carregamento.
-- Estados de erro das requisições.
-- Operações de cadastro, atualização e exclusão.
-- Invalidação de consultas.
-- Atualização da interface após alterações nos dados.
-
-Os componentes de interface não devem realizar requisições HTTP diretamente. A comunicação com a API deverá ocorrer por meio dos serviços e hooks das respectivas funcionalidades.
-
-## 10. Direção das dependências
-
-A organização dos módulos deverá respeitar as seguintes orientações:
-
-- `app/` pode utilizar funcionalidades, providers, componentes compartilhados e estilos.
-- `features/` pode utilizar a infraestrutura, recursos compartilhados e estilos.
-- `infrastructure/` pode utilizar funções utilitárias compartilhadas, mas não deve depender de telas ou módulos específicos de negócio.
-- `shared/` não deve depender de módulos específicos de negócio.
-- `styles/` deve permanecer independente das funcionalidades.
-- Dependências circulares entre módulos devem ser evitadas.
-
-A direção das dependências busca preservar a separação de responsabilidades e reduzir o acoplamento entre as diferentes partes da aplicação.
-
-## 11. Estilização e componentes compartilhados
-
-O projeto utiliza NativeWind e Tailwind CSS para estilização das interfaces.
-
-Componentes reutilizáveis devem ser mantidos em `shared/components/`, enquanto componentes específicos de uma funcionalidade devem permanecer dentro da respectiva feature.
-
-As configurações visuais compartilhadas deverão ser centralizadas para garantir consistência entre as interfaces.
-
-Estilos nativos do React Native poderão ser utilizados quando houver necessidades específicas que não sejam adequadamente atendidas pelo NativeWind.
-
-## 12. Decisões arquiteturais
-
-| Decisão                   | Justificativa                                             |
-| ------------------------- | --------------------------------------------------------- |
-| Arquitetura Feature-Based | Facilita a modularização e o desenvolvimento paralelo.    |
-| Expo Router               | Organiza a navegação a partir da estrutura de arquivos.   |
-| NativeWind                | Favorece a padronização e a reutilização dos estilos.     |
-| Axios centralizado        | Evita a duplicação de configurações HTTP.                 |
-| TanStack Query            | Centraliza o gerenciamento dos dados provenientes da API. |
-| Zustand                   | Permite gerenciar estados globais com baixa complexidade. |
-| Zod e React Hook Form     | Facilitam a validação e o gerenciamento dos formulários.  |
-| SecureStore               | Permite o armazenamento seguro de tokens de autenticação. |
-
-## 13. Evolução da arquitetura
-
-A arquitetura deverá evoluir conforme as necessidades reais do projeto, evitando a introdução antecipada de camadas e abstrações que não agreguem valor ao desenvolvimento.
-
-A estrutura inicial e as decisões arquiteturais estão definidas. Os exemplos de módulos, serviços, providers e componentes apresentados neste documento representam a organização prevista para as próximas etapas, não necessariamente funcionalidades já implementadas.
-
-Este documento deverá ser atualizado sempre que ocorrerem mudanças relevantes na organização do código ou nas decisões arquiteturais.
+Todos os integrantes devem respeitar os padrões estabelecidos neste documento. Alterações nas convenções e na arquitetura devem ser discutidas com a equipe antes de serem adotadas.
