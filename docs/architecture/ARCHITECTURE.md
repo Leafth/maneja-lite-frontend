@@ -4,7 +4,7 @@
 
 O Maneja Lite Frontend utiliza uma arquitetura Feature-Based, organizando o código-fonte em módulos relacionados às funcionalidades de negócio.
 
-A arquitetura busca estabelecer uma separação clara entre navegação, funcionalidades, infraestrutura, componentes compartilhados e identidade visual, facilitando a manutenção, a colaboração e a evolução da aplicação.
+A arquitetura estabelece uma separação clara entre navegação, funcionalidades, infraestrutura, componentes compartilhados e identidade visual, facilitando a manutenção, a colaboração e a evolução da aplicação.
 
 ## 2. Objetivos arquiteturais
 
@@ -57,7 +57,7 @@ src/features/
 
 Responsável por concentrar os módulos relacionados às funcionalidades de negócio.
 
-Cada feature poderá possuir seus próprios componentes, telas, hooks, serviços, schemas e tipos, conforme sua necessidade.
+Cada feature poderá possuir seus próprios componentes, telas, hooks, serviços, schemas, tipos e stores, conforme sua necessidade.
 
 Funcionalidades previstas:
 
@@ -76,7 +76,7 @@ src/infrastructure/
 └── storage/
 ```
 
-Responsável pelos mecanismos técnicos utilizados pelas funcionalidades da aplicação.
+Responsável pelos mecanismos técnicos compartilhados entre as funcionalidades da aplicação.
 
 #### API
 
@@ -89,7 +89,7 @@ Responsabilidades previstas:
 - Configuração do cliente HTTP Axios.
 - Definição da URL base da API.
 - Configuração de interceptors.
-- Inclusão de credenciais nas requisições autenticadas.
+- Inclusão do token de autenticação nas requisições autenticadas.
 - Padronização do tratamento de erros HTTP.
 
 #### Storage
@@ -113,11 +113,11 @@ src/shared/
 └── utils/
 ```
 
-Responsável pelos recursos reutilizados entre diferentes funcionalidades.
+Responsável pelos recursos reutilizáveis entre diferentes funcionalidades da aplicação.
 
 #### Components
 
-Componentes de interface que não pertencem exclusivamente a uma funcionalidade.
+Responsável pelos componentes de interface que não pertencem exclusivamente a uma funcionalidade.
 
 Exemplos previstos:
 
@@ -131,7 +131,7 @@ Exemplos previstos:
 
 #### Providers
 
-Responsável pelos providers globais utilizados pela aplicação.
+Responsável pela configuração e composição dos providers globais utilizados pela aplicação.
 
 Exemplos previstos:
 
@@ -171,7 +171,7 @@ Cada funcionalidade deve possuir uma estrutura interna adequada às suas necessi
 O exemplo abaixo representa a organização prevista para o módulo de gerenciamento de grupos:
 
 ```text
-features/
+src/features/
 └── groups/
     ├── components/
     │   ├── GroupCard.tsx
@@ -190,37 +190,29 @@ features/
         └── group.types.ts
 ```
 
-| Diretório     | Responsabilidade                                          |
-| ------------- | --------------------------------------------------------- |
-| `components/` | Componentes específicos da funcionalidade.                |
-| `screens/`    | Interfaces e composição das telas.                        |
-| `hooks/`      | Consultas, mutations e comportamentos reutilizáveis.      |
-| `services/`   | Operações relacionadas à comunicação com a API.           |
-| `schemas/`    | Schemas e regras de validação.                            |
-| `types/`      | Tipos e interfaces específicos do módulo.                 |
-| `stores/`     | Estados específicos da funcionalidade, quando necessário. |
+| Diretório     | Responsabilidade                                                           |
+| ------------- | -------------------------------------------------------------------------- |
+| `components/` | Componentes específicos da funcionalidade.                                 |
+| `screens/`    | Interfaces e composição das telas.                                         |
+| `hooks/`      | Consultas, mutations e comportamentos reutilizáveis.                       |
+| `services/`   | Operações relacionadas à comunicação com a API.                            |
+| `schemas/`    | Schemas e regras de validação.                                             |
+| `types/`      | Tipos e interfaces específicos da funcionalidade.                          |
+| `stores/`     | Gerenciamento de estados específicos da funcionalidade, quando necessário. |
 
-Nem todas as funcionalidades precisam possuir todos os diretórios. A estrutura deve ser criada conforme a necessidade, evitando abstrações prematuras.
+Nem todas as funcionalidades precisam possuir todos os diretórios apresentados. A estrutura deve ser criada conforme a necessidade de cada módulo, evitando abstrações prematuras e diretórios desnecessários.
 
 ## 6. Fluxo de comunicação
 
 A comunicação entre a aplicação mobile e o backend seguirá, preferencialmente, o seguinte fluxo:
 
-```mermaid
-flowchart TD
-    A[Expo Router] --> B[Screen]
-    B --> C[Hook]
-    C --> D[Feature Service]
-    D --> E[Cliente HTTP Axios]
-    E --> F[API REST]
-    F --> G[Banco de dados]
-```
+Rota → Tela → Hook → Service → Axios → API REST
 
 ### 6.1. Responsabilidades no fluxo
 
 1. O Expo Router identifica e disponibiliza a rota solicitada.
 2. A tela apresenta a interface e recebe as interações do usuário.
-3. Os hooks coordenam consultas e operações de atualização.
+3. Os hooks coordenam consultas e operações de atualização dos dados.
 4. Os serviços da feature definem as operações específicas do recurso.
 5. O cliente HTTP centraliza a comunicação com a API.
 6. A API processa a requisição e aplica as regras de negócio.
@@ -229,7 +221,7 @@ flowchart TD
 
 ## 7. Gerenciamento de estado
 
-O projeto estabelece uma separação entre dados provenientes do servidor, estados locais da interface e estados globais do cliente.
+O projeto estabelece uma separação entre os dados provenientes do servidor, os estados locais da interface, os estados globais do cliente e os estados dos formulários.
 
 | Categoria    | Tecnologia      | Responsabilidade                                            |
 | ------------ | --------------- | ----------------------------------------------------------- |
@@ -238,43 +230,52 @@ O projeto estabelece uma separação entre dados provenientes do servidor, estad
 | Local State  | React Hooks     | Estados específicos de telas e componentes.                 |
 | Form State   | React Hook Form | Gerenciamento dos valores e estados dos formulários.        |
 
-Os dados provenientes da API não devem ser duplicados desnecessariamente em stores globais.
+Os dados provenientes da API devem ser gerenciados pelo TanStack Query, evitando sua duplicação desnecessária em stores globais.
+
+O Zustand deve ser utilizado quando houver necessidade de compartilhar estados do cliente entre diferentes telas ou funcionalidades.
 
 ## 8. Validação de dados
 
-A aplicação utilizará Zod e React Hook Form para a validação dos formulários.
+A aplicação utilizará React Hook Form e Zod para o gerenciamento e a validação dos formulários.
+
+A integração entre essas bibliotecas será realizada por meio do `@hookform/resolvers`.
 
 Os schemas serão definidos dentro das respectivas funcionalidades, permitindo a organização das regras de validação de maneira modular.
 
-A validação no frontend busca melhorar a experiência do usuário, mas não substitui as validações e regras de negócio realizadas pelo backend.
+A validação no frontend busca melhorar a experiência do usuário e evitar o envio de dados inválidos, mas não substitui as validações e regras de negócio realizadas pelo backend.
 
 ## 9. Comunicação com a API REST
 
 O projeto utilizará Axios para comunicação com a API REST desenvolvida na primeira etapa da disciplina.
 
-A configuração HTTP será centralizada na infraestrutura, enquanto cada funcionalidade possuirá seus próprios serviços responsáveis pelas operações relacionadas aos seus recursos.
+A configuração do cliente HTTP será centralizada na infraestrutura, enquanto cada funcionalidade possuirá seus próprios serviços, responsáveis pelas operações relacionadas aos respectivos recursos.
 
 O TanStack Query será utilizado para gerenciar:
 
 - Consultas de dados.
 - Cache de respostas.
 - Estados de carregamento.
+- Estados de erro das requisições.
 - Operações de cadastro, atualização e exclusão.
 - Invalidação de consultas.
 - Atualização da interface após alterações nos dados.
 
-## 11. Direção das dependências
+Os componentes de interface não devem realizar requisições HTTP diretamente. A comunicação com a API deverá ocorrer por meio dos serviços e hooks das respectivas funcionalidades.
+
+## 10. Direção das dependências
 
 A organização dos módulos deverá respeitar as seguintes orientações:
 
-- `app/` pode utilizar funcionalidades, providers e componentes compartilhados.
+- `app/` pode utilizar funcionalidades, providers, componentes compartilhados e estilos.
 - `features/` pode utilizar a infraestrutura, recursos compartilhados e estilos.
-- `infrastructure/` não deve depender de telas ou componentes de funcionalidades.
+- `infrastructure/` pode utilizar funções utilitárias compartilhadas, mas não deve depender de telas ou módulos específicos de negócio.
 - `shared/` não deve depender de módulos específicos de negócio.
 - `styles/` deve permanecer independente das funcionalidades.
 - Dependências circulares entre módulos devem ser evitadas.
 
-## 12. Estilização e componentes compartilhados
+A direção das dependências busca preservar a separação de responsabilidades e reduzir o acoplamento entre as diferentes partes da aplicação.
+
+## 11. Estilização e componentes compartilhados
 
 O projeto utiliza NativeWind e Tailwind CSS para estilização das interfaces.
 
@@ -282,23 +283,25 @@ Componentes reutilizáveis devem ser mantidos em `shared/components/`, enquanto 
 
 As configurações visuais compartilhadas deverão ser centralizadas para garantir consistência entre as interfaces.
 
-## 13. Decisões arquiteturais
+Estilos nativos do React Native poderão ser utilizados quando houver necessidades específicas que não sejam adequadamente atendidas pelo NativeWind.
+
+## 12. Decisões arquiteturais
 
 | Decisão                   | Justificativa                                             |
 | ------------------------- | --------------------------------------------------------- |
 | Arquitetura Feature-Based | Facilita a modularização e o desenvolvimento paralelo.    |
 | Expo Router               | Organiza a navegação a partir da estrutura de arquivos.   |
-| NativeWind                | Favorece a padronização e reutilização dos estilos.       |
-| Axios centralizado        | Evita duplicação de configurações HTTP.                   |
+| NativeWind                | Favorece a padronização e a reutilização dos estilos.     |
+| Axios centralizado        | Evita a duplicação de configurações HTTP.                 |
 | TanStack Query            | Centraliza o gerenciamento dos dados provenientes da API. |
 | Zustand                   | Permite gerenciar estados globais com baixa complexidade. |
 | Zod e React Hook Form     | Facilitam a validação e o gerenciamento dos formulários.  |
-| SecureStore               | Permite o armazenamento seguro de credenciais.            |
+| SecureStore               | Permite o armazenamento seguro de tokens de autenticação. |
 
-## 14. Evolução da arquitetura
+## 13. Evolução da arquitetura
 
 A arquitetura deverá evoluir conforme as necessidades reais do projeto, evitando a introdução antecipada de camadas e abstrações que não agreguem valor ao desenvolvimento.
 
-A estrutura inicial e as decisões arquiteturais estão definidas. Os exemplos de módulos, serviços, providers e componentes apresentados neste documento representam a organização prevista para as próximas etapas e não necessariamente funcionalidades já implementadas.
+A estrutura inicial e as decisões arquiteturais estão definidas. Os exemplos de módulos, serviços, providers e componentes apresentados neste documento representam a organização prevista para as próximas etapas, não necessariamente funcionalidades já implementadas.
 
 Este documento deverá ser atualizado sempre que ocorrerem mudanças relevantes na organização do código ou nas decisões arquiteturais.
