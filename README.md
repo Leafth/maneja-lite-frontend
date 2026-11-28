@@ -188,7 +188,7 @@ Para facilitar a organização e a manutenção do projeto, a documentação té
 
 | Documento | Descrição |
 |---|---|
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Arquitetura, estrutura de diretórios, responsabilidades e decisões técnicas. |
+| [ARCHITECTURE.md](./docs/architecture/ARCHITECTURE.md) | Arquitetura, estrutura de diretórios, responsabilidades e decisões técnicas. |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Guia de contribuição, padrões de código, branches, commits e Pull Requests. |
 
 Todos os integrantes devem consultar esses documentos antes de iniciar o desenvolvimento de novas funcionalidades.
