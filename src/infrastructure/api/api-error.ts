@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios';
 
 interface ApiErrorResponse {
+  mensagem?: string;
   message?: string;
 }
 
@@ -26,10 +27,10 @@ export function normalizeApiError(error: unknown): ApiError {
 
     const { status, data } = error.response;
 
+    const rawMessage = data?.mensagem ?? data?.message;
+
     const message =
-      typeof data?.message === 'string' && data.message.trim()
-        ? data.message
-        : getDefaultMessage(status);
+      typeof rawMessage === 'string' && rawMessage.trim() ? rawMessage : getDefaultMessage(status);
 
     return new ApiError(message, status);
   }
