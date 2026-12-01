@@ -2,12 +2,16 @@ import '../../global.css';
 
 import { Stack } from 'expo-router';
 
+import { AppProviders } from '@/shared/providers';
+
 export default function RootLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    />
+    <AppProviders>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      />
+    </AppProviders>
   );
 }
