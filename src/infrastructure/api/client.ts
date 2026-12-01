@@ -1,6 +1,7 @@
 import { create } from 'axios';
 
 import { API_URL } from './config';
+import { setupInterceptors } from './interceptors';
 
 export const api = create({
   baseURL: API_URL,
@@ -9,3 +10,5 @@ export const api = create({
     'Content-Type': 'application/json',
   },
 });
+
+setupInterceptors(api);
