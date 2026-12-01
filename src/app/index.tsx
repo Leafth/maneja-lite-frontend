@@ -5,7 +5,7 @@ export default function Index() {
   return (
     <SafeAreaView className='flex-1'>
       <View className='flex-1 items-center justify-center px-6'>
-        <Text className='text-3xl font-bold'>Maneja Lite</Text>
+        <Text className='font-sans-bold text-3xl'>Maneja Lite</Text>
       </View>
     </SafeAreaView>
   );
