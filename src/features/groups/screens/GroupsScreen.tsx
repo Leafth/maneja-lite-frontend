@@ -1,0 +1,96 @@
+import { useRouter } from 'expo-router';
+import { PlusIcon } from 'lucide-react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AppText, Button } from '@/shared/components';
+import colors from '@/styles/colors';
+
+import { GroupCard, ScreenHeader } from '../components';
+import { useGroups } from '../hooks';
+
+export function GroupsScreen() {
+  const router = useRouter();
+  const { data: groups, isLoading, isError, error, refetch, isRefetching } = useGroups();
+
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace('/(privado)/dashboard');
+  }
+
+  function renderContent() {
+    if (isLoading) {
+      return (
+        <View className='flex-1 items-center justify-center'>
+          <ActivityIndicator color={colors.forestGreen[400]} />
+        </View>
+      );
+    }
+
+    if (isError) {
+      return (
+        <View className='flex-1 items-center justify-center gap-4 px-6'>
+          <AppText align='center' color='error'>
+            {error?.message ?? 'Não foi possível carregar os grupos.'}
+          </AppText>
+
+          <Button variant='secondary' onPress={() => void refetch()}>
+            Tentar novamente
+          </Button>
+        </View>
+      );
+    }
+
+    return (
+      <FlatList
+        data={groups}
+        keyExtractor={(group) => group.id}
+        contentContainerClassName='flex-grow gap-3 px-6 pb-28'
+        refreshing={isRefetching}
+        onRefresh={() => void refetch()}
+        renderItem={({ item }) => (
+          <GroupCard
+            group={item}
+            onPress={() =>
+              router.push({ pathname: '/(privado)/grupos/[id]', params: { id: item.id } })
+            }
+          />
+        )}
+        ListEmptyComponent={
+          <View className='flex-1 items-center justify-center gap-2'>
+            <AppText weight='semiBold'>Nada por aqui</AppText>
+            <AppText color='muted' align='center'>
+              Cadastre seu primeiro grupo de animais.
+            </AppText>
+          </View>
+        }
+      />
+    );
+  }
+
+  return (
+    <SafeAreaView className='flex-1 bg-white'>
+      <ScreenHeader title='Rebanho' onBack={goBack} />
+
+      <AppText color='muted' className='px-6 pb-4'>
+        Cadastre e visualize seus grupos de animais.
+      </AppText>
+
+      {renderContent()}
+
+      <View className='absolute bottom-8 right-6'>
+        <Button
+          size='icon'
+          accessibilityLabel='Cadastrar grupo'
+          onPress={() => router.push('/(privado)/grupos/novo')}
+        >
+          <PlusIcon size={24} color={colors.white} />
+        </Button>
+      </View>
+    </SafeAreaView>
+  );
+}
