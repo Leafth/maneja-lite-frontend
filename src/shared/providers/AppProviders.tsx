@@ -7,6 +7,8 @@ import { useAuthBootstrap, useSessionExpired } from '@/features/auth/hooks';
 
 import { queryClient } from '@/infrastructure/query';
 
+import { AppToast } from '@/shared/components';
+
 export function AppProviders({ children }: PropsWithChildren) {
   useSessionExpired();
   useAuthBootstrap();
@@ -14,7 +16,10 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          {children}
+          <AppToast />
+        </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

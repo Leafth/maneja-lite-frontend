@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Alert } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { registerSchema, type RegisterFormData } from '../schemas';
@@ -46,17 +46,13 @@ export function useRegisterForm() {
         password: data.password,
       });
 
-      Alert.alert(
-        'Conta criada!',
-        'Seu cadastro foi realizado com sucesso.',
-        [
-          {
-            text: 'Acessar conta',
-            onPress: () => router.replace('/(publico)/login'),
-          },
-        ],
-        { cancelable: false },
-      );
+      router.replace('/(publico)/login');
+
+      Toast.show({
+        type: 'success',
+        text1: 'Conta criada com sucesso!',
+        text2: 'Faça login para acessar sua conta.',
+      });
     } catch {
       // O erro será disponibilizado pela mutation.
     }
