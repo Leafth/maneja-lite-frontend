@@ -32,7 +32,7 @@ export function EditGroupScreen() {
       return;
     }
 
-    router.replace({ pathname: '/(privado)/grupos/[id]', params: { id } });
+    router.replace({ pathname: '/(privado)/(tabs)/grupos/[id]', params: { id } });
   }
 
   async function handleSubmit(payload: GroupPayload) {
@@ -87,7 +87,7 @@ export function EditGroupScreen() {
   }
 
   return (
-    <AppLayout active='herd'>
+    <AppLayout>
       <KeyboardAvoidingView
         className='flex-1 bg-white'
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

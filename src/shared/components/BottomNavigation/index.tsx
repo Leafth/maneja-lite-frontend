@@ -1,7 +1,7 @@
-import { useRouter, type Href } from 'expo-router';
-import { House, Mountain, Wheat } from 'lucide-react-native';
-import { TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { BottomTabBarProps } from 'expo-router/tabs';
+import { House, Mountain } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, TouchableOpacity, View } from 'react-native';
 
 import { CowIcon } from '@/assets/icons/CowIcon';
 import { AppText } from '@/shared/components/AppText';
@@ -9,44 +9,89 @@ import { AppText } from '@/shared/components/AppText';
 import { bottomNavigationStyles } from './styles';
 
 // Adaptado de Leafth/maneja-frontend, develop, BottomNavigation.
+// `route` corresponde ao nome da aba em src/app/(privado)/(tabs).
 const ITEMS = [
-  { key: 'home', label: 'Início', icon: House, href: '/(privado)/dashboard' },
-  { key: 'herd', label: 'Rebanho', icon: CowIcon, href: '/(privado)/grupos' },
-  { key: 'terrains', label: 'Terrenos', icon: Mountain, href: '/(privado)/terrenos' },
-  { key: 'feeding', label: 'Alimentação', icon: Wheat, href: null },
+  { route: 'dashboard', label: 'Início', icon: House },
+  { route: 'grupos', label: 'Rebanho', icon: CowIcon },
+  { route: 'terrenos', label: 'Terrenos', icon: Mountain },
 ] as const;
 
-type ItemKey = (typeof ITEMS)[number]['key'];
+const ACTIVE_COLOR = '#1B4332';
+const INACTIVE_COLOR = '#737373';
 
-export function BottomNavigation({ active = 'terrains' }: { active?: ItemKey }) {
-  const { bottom } = useSafeAreaInsets();
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  return visible;
+}
+
+export function BottomNavigation({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const styles = bottomNavigationStyles();
-  const router = useRouter();
+  const isKeyboardVisible = useKeyboardVisible();
+
+  // No Android (adjustResize) a barra subiria junto com o teclado.
+  if (Platform.OS === 'android' && isKeyboardVisible) {
+    return null;
+  }
+
+  const focusedRouteName = state.routes[state.index]?.name;
 
   return (
-    <View className={styles.container()} style={{ paddingBottom: bottom }}>
+    <View className={styles.container()} style={{ paddingBottom: insets.bottom }} role='tablist'>
       <View className={styles.items()}>
         {ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = active === item.key;
+          const route = state.routes.find((r) => r.name === item.route);
+
+          if (!route) return null;
+
+          const isActive = route.name === focusedRouteName;
+
+          function handlePress() {
+            if (!route) return;
+
+            // Emitir o evento permite que a pilha da aba volte ao topo ao tocar na aba ativa.
+            const event = emitter.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+
+            if (!isActive && !event.defaultPrevented) {
+              navigateToTab(route.key);
+            }
+          }
+
+          function handleLongPress() {
+            if (!route) return;
+            emitter.emit({ type: 'tabLongPress', target: route.key });
+          }
 
           return (
             <TouchableOpacity
-              key={item.key}
+              key={item.label}
               activeOpacity={0.7}
               className={styles.item()}
-              disabled={!item.href}
-              onPress={() => {
-                if (!isActive && item.href) router.navigate(item.href as Href);
-              }}
+              onPress={handlePress}
+              onLongPress={handleLongPress}
               accessibilityRole='tab'
-              accessibilityLabel={item.href ? item.label : 'Alimentação em breve'}
-              accessibilityState={{ selected: isActive, disabled: !item.href }}
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: isActive }}
             >
               <Icon
                 size={24}
-                strokeWidth={item.key === 'herd' ? 1.4 : isActive ? 2.2 : 1.5}
-                color={isActive ? '#1B4332' : '#737373'}
+                strokeWidth={item.route === 'grupos' ? 1.4 : isActive ? 2.2 : 1.5}
+                color={isActive ? ACTIVE_COLOR : INACTIVE_COLOR}
               />
               <AppText
                 size='xs'

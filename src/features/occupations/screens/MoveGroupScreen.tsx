@@ -22,7 +22,7 @@ export function MoveGroupScreen() {
       return;
     }
 
-    router.replace('/(privado)/grupos');
+    router.replace('/(privado)/(tabs)/grupos');
   }
 
   return (

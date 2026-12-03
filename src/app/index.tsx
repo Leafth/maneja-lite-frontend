@@ -28,7 +28,7 @@ export default function Index() {
   }
 
   if (isAuthenticated) {
-    return <Redirect href='/(privado)/dashboard' />;
+    return <Redirect href='/(privado)/(tabs)/dashboard' />;
   }
 
   return <Redirect href='/(publico)/login' />;

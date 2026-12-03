@@ -18,7 +18,7 @@ export function CreateGroupScreen() {
       return;
     }
 
-    router.replace('/(privado)/grupos');
+    router.replace('/(privado)/(tabs)/grupos');
   }
 
   async function handleSubmit(payload: GroupPayload) {
@@ -34,7 +34,7 @@ export function CreateGroupScreen() {
   }
 
   return (
-    <AppLayout active='herd'>
+    <AppLayout>
       <KeyboardAvoidingView
         className='flex-1 bg-white'
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

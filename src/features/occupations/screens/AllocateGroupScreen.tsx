@@ -22,7 +22,7 @@ export function AllocateGroupScreen() {
       return;
     }
 
-    router.replace('/(privado)/terrenos');
+    router.replace('/(privado)/(tabs)/terrenos');
   }
 
   return (

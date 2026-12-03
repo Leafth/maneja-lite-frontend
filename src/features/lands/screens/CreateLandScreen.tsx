@@ -1,17 +1,17 @@
-import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { AppText } from '@/shared/components';
+import { useGoBack } from '@/shared/hooks';
 import { LandForm, LandsLayout } from '../components';
 import { useCreateLand } from '../hooks';
 import type { LandPayload } from '../types';
 
 export function CreateLandScreen() {
-  const router = useRouter();
+  const goBack = useGoBack('/(privado)/(tabs)/terrenos');
   const createLand = useCreateLand();
   async function handleSubmit(payload: LandPayload) {
     await createLand.mutateAsync(payload);
-    router.replace('/(privado)/terrenos');
+    goBack();
     Toast.show({
       type: 'success',
       text1: 'Terreno Cadastrado',

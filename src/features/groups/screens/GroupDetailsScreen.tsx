@@ -19,11 +19,13 @@ import {
   useOccupationHistoryByGroup,
 } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
+import { useGoBack } from '@/shared/hooks';
 import { ConfirmDeleteModal } from '@/shared/components/ConfirmDeleteModal';
 import { useDeleteGroup, useGroup } from '../hooks';
 
 export function GroupDetailsScreen() {
   const router = useRouter();
+  const goBack = useGoBack('/(privado)/(tabs)/grupos');
   const { id } = useLocalSearchParams<{ id: string }>();
   const { top } = useSafeAreaInsets();
   const group = useGroup(id);
@@ -66,7 +68,7 @@ export function GroupDetailsScreen() {
     try {
       await deleteGroup.mutateAsync(id);
       setConfirmOpen(false);
-      router.replace('/(privado)/grupos');
+      goBack();
       Toast.show({
         type: 'success',
         text1: 'Grupo excluído',
@@ -85,7 +87,7 @@ export function GroupDetailsScreen() {
           className='h-12 w-12 items-center justify-center'
           accessibilityRole='button'
           accessibilityLabel='Voltar para rebanho'
-          onPress={() => router.replace('/(privado)/grupos')}
+          onPress={goBack}
         >
           <ArrowLeftIcon size={20} color='white' />
         </Pressable>
@@ -204,7 +206,7 @@ export function GroupDetailsScreen() {
               accessibilityRole='button'
               onPress={() => {
                 setMenuOpen(false);
-                router.push({ pathname: '/(privado)/grupos/[id]/editar', params: { id } });
+                router.push({ pathname: '/(privado)/(tabs)/grupos/[id]/editar', params: { id } });
               }}
             >
               <PencilIcon size={18} color='#18181b' />
