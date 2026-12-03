@@ -3,20 +3,16 @@ import '../../global.css';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
 
 import { useAuth } from '@/features/auth';
+import { ScreenLoader } from '@/shared/components';
 import { AppProviders } from '@/shared/providers';
 
 function RootNavigator() {
   const { isAuthenticated, isInitializing, hasSessionError } = useAuth();
 
   if (isInitializing) {
-    return (
-      <View className='flex-1 items-center justify-center bg-white'>
-        <ActivityIndicator size='large' color='#1B4332' />
-      </View>
-    );
+    return <ScreenLoader />;
   }
 
   return (
