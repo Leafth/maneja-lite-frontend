@@ -43,6 +43,8 @@ interface AllocateGroupContentProps {
 }
 
 function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
+  const router = useRouter();
+
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
   const groupsQuery = useGroups();
@@ -50,6 +52,8 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
 
   const groups = groupsQuery.data ?? [];
   const land = landQuery.data;
+
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId);
 
   const isLoading = groupsQuery.isPending || landQuery.isPending;
 
@@ -59,6 +63,21 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
 
   function handleRefresh() {
     void Promise.all([groupsQuery.refetch(), landQuery.refetch()]);
+  }
+
+  function handleAllocateGroup() {
+    if (!selectedGroup || land?.status !== 'DISPONIVEL') {
+      return;
+    }
+
+    router.push({
+      pathname: '/(privado)/ocupacoes/confirmar',
+      params: {
+        groupId: selectedGroup.id,
+        landId,
+        source: 'land',
+      },
+    });
   }
 
   if (isLoading) {
@@ -111,7 +130,15 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
           Nenhum grupo cadastrado.
         </AppText>
       ) : (
-        <GroupSelector groups={groups} value={selectedGroupId} onChange={setSelectedGroupId} />
+        <>
+          <GroupSelector groups={groups} value={selectedGroupId} onChange={setSelectedGroupId} />
+
+          <View className='mt-3'>
+            <Button className='h-[52px]' disabled={!selectedGroup} onPress={handleAllocateGroup}>
+              Alocar Grupo
+            </Button>
+          </View>
+        </>
       )}
     </ScrollView>
   );

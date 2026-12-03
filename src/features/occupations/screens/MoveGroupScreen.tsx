@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 
 import { useGroup } from '@/features/groups/hooks';
@@ -44,7 +43,7 @@ interface MoveGroupContentProps {
 }
 
 function MoveGroupContent({ groupId }: MoveGroupContentProps) {
-  const [selectedLandId, setSelectedLandId] = useState<string | null>(null);
+  const router = useRouter();
 
   const groupQuery = useGroup(groupId);
   const landsQuery = useLands();
@@ -63,6 +62,23 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
 
   function handleRefresh() {
     void Promise.all([groupQuery.refetch(), landsQuery.refetch(), occupationQuery.refetch()]);
+  }
+
+  function handleSelectLand(landId: string) {
+    const land = lands.find((item) => item.id === landId);
+
+    if (!land || land.status !== 'DISPONIVEL' || land.id === currentOccupation?.terrenoId) {
+      return;
+    }
+
+    router.push({
+      pathname: '/(privado)/ocupacoes/confirmar',
+      params: {
+        groupId,
+        landId,
+        source: 'group',
+      },
+    });
   }
 
   if (isLoading) {
@@ -127,12 +143,8 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
               key={land.id}
               land={land}
               isCurrentLand={land.id === currentOccupation?.terrenoId}
-              isSelected={
-                selectedLandId === land.id &&
-                land.status === 'DISPONIVEL' &&
-                land.id !== currentOccupation?.terrenoId
-              }
-              onPress={() => setSelectedLandId(land.id)}
+              isSelected={false}
+              onPress={() => handleSelectLand(land.id)}
             />
           ))}
         </View>
