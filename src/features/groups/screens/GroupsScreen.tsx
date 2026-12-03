@@ -47,7 +47,7 @@ export function GroupsScreen() {
           <GroupCard
             group={item}
             onPress={() =>
-              router.push({ pathname: '/(privado)/grupos/[id]', params: { id: item.id } })
+              router.push({ pathname: '/(privado)/(tabs)/grupos/[id]', params: { id: item.id } })
             }
             onMove={() =>
               router.push({
@@ -70,7 +70,7 @@ export function GroupsScreen() {
   }
 
   return (
-    <AppLayout active='herd'>
+    <AppLayout>
       <View className='flex-1 bg-white'>
         <AppText weight='medium' className='px-6 pb-4 pt-5'>
           REBANHO
@@ -87,7 +87,7 @@ export function GroupsScreen() {
             size='icon'
             style={{ width: 48, height: 48 }}
             accessibilityLabel='Cadastrar grupo'
-            onPress={() => router.push('/(privado)/grupos/novo')}
+            onPress={() => router.push('/(privado)/(tabs)/grupos/novo')}
           >
             <PlusIcon size={24} color={colors.white} />
           </Button>

@@ -36,7 +36,10 @@ export function LandsScreen() {
             <LandCard
               land={item}
               onPress={() =>
-                router.push({ pathname: '/(privado)/terrenos/[id]', params: { id: item.id } })
+                router.push({
+                  pathname: '/(privado)/(tabs)/terrenos/[id]',
+                  params: { id: item.id },
+                })
               }
             />
           )}
@@ -56,7 +59,7 @@ export function LandsScreen() {
       <Pressable
         accessibilityRole='button'
         accessibilityLabel='Cadastrar terreno'
-        onPress={() => router.push('/(privado)/terrenos/novo')}
+        onPress={() => router.push('/(privado)/(tabs)/terrenos/novo')}
         style={{ width: 48, height: 48 }}
         className='absolute bottom-24 right-5 items-center justify-center rounded-xl bg-[#529E77]'
       >

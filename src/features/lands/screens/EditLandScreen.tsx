@@ -1,19 +1,20 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { AppText, Button } from '@/shared/components';
+import { useGoBack } from '@/shared/hooks';
 import { LandForm, LandsLayout } from '../components';
 import { useLand, useUpdateLand } from '../hooks';
 import type { LandPayload } from '../types';
 
 export function EditLandScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
+  const goBack = useGoBack({ pathname: '/(privado)/(tabs)/terrenos/[id]', params: { id } });
   const land = useLand(id);
   const update = useUpdateLand(id);
   async function handleSubmit(payload: LandPayload) {
     await update.mutateAsync(payload);
-    router.replace({ pathname: '/(privado)/terrenos/[id]', params: { id } });
+    goBack();
     Toast.show({
       type: 'success',
       text1: 'Terreno atualizado',
@@ -22,10 +23,7 @@ export function EditLandScreen() {
     });
   }
   return (
-    <LandsLayout
-      back
-      onBack={() => router.replace({ pathname: '/(privado)/terrenos/[id]', params: { id } })}
-    >
+    <LandsLayout back onBack={goBack}>
       <KeyboardAvoidingView
         className='flex-1'
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

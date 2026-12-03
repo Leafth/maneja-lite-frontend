@@ -33,11 +33,11 @@ export function ConfirmMovementScreen() {
     }
 
     if (result.success && result.data.source === 'land') {
-      router.replace('/(privado)/terrenos');
+      router.replace('/(privado)/(tabs)/terrenos');
       return;
     }
 
-    router.replace('/(privado)/grupos');
+    router.replace('/(privado)/(tabs)/grupos');
   }
 
   async function handleConfirm() {
@@ -63,12 +63,12 @@ export function ConfirmMovementScreen() {
 
     if (source === 'land') {
       router.dismissTo({
-        pathname: '/(privado)/terrenos/[id]',
+        pathname: '/(privado)/(tabs)/terrenos/[id]',
         params: { id: landId },
       });
     } else {
       router.dismissTo({
-        pathname: '/(privado)/grupos/[id]',
+        pathname: '/(privado)/(tabs)/grupos/[id]',
         params: { id: groupId },
       });
     }

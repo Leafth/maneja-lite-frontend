@@ -8,7 +8,7 @@ export default function DashboardRoute() {
   const { user } = useAuth();
 
   return (
-    <AppLayout active='home'>
+    <AppLayout>
       <View className='flex-1 items-center justify-center gap-2 px-6'>
         <AppText size='3xl' weight='bold' align='center'>
           Bem-vindo, {user?.name}!

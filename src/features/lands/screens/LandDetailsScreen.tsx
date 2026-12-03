@@ -16,12 +16,14 @@ import Toast from 'react-native-toast-message';
 import { LandOccupationHistory } from '@/features/occupations/components';
 import { useOccupationHistoryByLand } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
+import { useGoBack } from '@/shared/hooks';
 import { DeleteLandModal, LandSummary } from '../components';
 import { useDeleteLand, useLand } from '../hooks';
 
 export function LandDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const goBack = useGoBack('/(privado)/(tabs)/terrenos');
   const { top } = useSafeAreaInsets();
   const land = useLand(id);
   const remove = useDeleteLand(id);
@@ -44,7 +46,7 @@ export function LandDetailsScreen() {
     try {
       await remove.mutateAsync();
       setConfirmOpen(false);
-      router.replace('/(privado)/terrenos');
+      goBack();
       Toast.show({
         type: 'success',
         text1: 'Terreno excluído',
@@ -62,7 +64,7 @@ export function LandDetailsScreen() {
         <Pressable
           accessibilityRole='button'
           accessibilityLabel='Voltar para terrenos'
-          onPress={() => router.replace('/(privado)/terrenos')}
+          onPress={goBack}
           className='h-12 w-12 items-center justify-center'
         >
           <ArrowLeftIcon size={20} color='white' />
@@ -150,7 +152,7 @@ export function LandDetailsScreen() {
               accessibilityRole='button'
               onPress={() => {
                 setMenuOpen(false);
-                router.push({ pathname: '/(privado)/terrenos/[id]/editar', params: { id } });
+                router.push({ pathname: '/(privado)/(tabs)/terrenos/[id]/editar', params: { id } });
               }}
             >
               <PencilIcon size={18} color='#18181b' />
