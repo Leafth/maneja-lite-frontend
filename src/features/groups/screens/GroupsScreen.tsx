@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { PlusIcon } from 'lucide-react-native';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
-import { AppText, Button } from '@/shared/components';
+import { AppText, Button, EmptyState, ErrorState, LoadingState } from '@/shared/components';
 import { AppLayout } from '@/shared/components/AppLayout';
 import colors from '@/styles/colors';
 
@@ -15,24 +15,17 @@ export function GroupsScreen() {
 
   function renderContent() {
     if (isLoading) {
-      return (
-        <View className='flex-1 items-center justify-center'>
-          <ActivityIndicator color={colors.forestGreen[400]} />
-        </View>
-      );
+      return <LoadingState />;
     }
 
     if (isError) {
       return (
-        <View className='flex-1 items-center justify-center gap-4 px-6'>
-          <AppText align='center' color='error'>
-            {error?.message ?? 'Não foi possível carregar os grupos.'}
-          </AppText>
-
-          <Button variant='secondary' onPress={() => void refetch()}>
-            Tentar novamente
-          </Button>
-        </View>
+        <ErrorState
+          title='Não foi possível carregar os grupos'
+          message={error?.message ?? 'Tente novamente.'}
+          isRetrying={isRefetching}
+          onRetry={() => void refetch()}
+        />
       );
     }
 
@@ -58,12 +51,7 @@ export function GroupsScreen() {
           />
         )}
         ListEmptyComponent={
-          <View className='flex-1 items-center justify-center gap-2'>
-            <AppText weight='semiBold'>Nada por aqui</AppText>
-            <AppText color='muted' align='center'>
-              Cadastre seu primeiro grupo de animais.
-            </AppText>
-          </View>
+          <EmptyState title='Nada por aqui' description='Cadastre seu primeiro grupo de animais.' />
         }
       />
     );
