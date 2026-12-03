@@ -14,6 +14,8 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
+import { GroupOccupationHistory } from '@/features/occupations/components';
+import { useOccupationHistoryByGroup } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
 import { ConfirmDeleteModal } from '@/shared/components/ConfirmDeleteModal';
 import { useDeleteGroup, useGroup } from '../hooks';
@@ -25,6 +27,8 @@ export function GroupDetailsScreen() {
   const { top } = useSafeAreaInsets();
   const group = useGroup(id);
   const deleteGroup = useDeleteGroup();
+  const history = useOccupationHistoryByGroup(id);
+
   const occupation = useQuery({
     queryKey: ['groups', 'occupation', id],
     queryFn: () => groupsService.currentOccupation(id),
@@ -32,23 +36,30 @@ export function GroupDetailsScreen() {
     staleTime: 0,
     refetchInterval: 60000,
   });
+
   const { refetch: refetchGroup } = group;
   const { refetch: refetchOccupation } = occupation;
+  const { refetch: refetchHistory } = history;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
+
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle('light');
       void refetchGroup();
       void refetchOccupation();
+      void refetchHistory();
       return () => setStatusBarStyle('dark');
-    }, [refetchGroup, refetchOccupation]),
+    }, [refetchGroup, refetchOccupation, refetchHistory]),
   );
+
   const days = occupation.data
     ? Math.max(0, Math.floor((now - new Date(occupation.data.dataEntrada).getTime()) / 86400000))
     : 0;
@@ -111,10 +122,11 @@ export function GroupDetailsScreen() {
             contentContainerClassName='px-5 py-6'
             refreshControl={
               <RefreshControl
-                refreshing={group.isRefetching || occupation.isRefetching}
+                refreshing={group.isRefetching || occupation.isRefetching || history.isRefetching}
                 onRefresh={() => {
                   void group.refetch();
                   void occupation.refetch();
+                  void history.refetch();
                 }}
               />
             }
@@ -167,6 +179,8 @@ export function GroupDetailsScreen() {
                 Movimentar Grupo
               </Button>
             </View>
+
+            <GroupOccupationHistory history={history} />
           </ScrollView>
         )}
       </SafeAreaView>
