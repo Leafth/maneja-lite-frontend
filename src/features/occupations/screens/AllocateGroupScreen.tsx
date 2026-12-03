@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 
@@ -6,22 +6,35 @@ import { useGroups } from '@/features/groups/hooks';
 import { useLands } from '@/features/lands/hooks';
 import { AppText, Button } from '@/shared/components';
 
-import { GroupSelector } from '../components';
+import { GroupSelector, OccupationsLayout } from '../components';
 
 export function AllocateGroupScreen() {
+  const router = useRouter();
+
   const { landId } = useLocalSearchParams<{
     landId: string;
   }>();
 
-  if (typeof landId !== 'string' || !landId) {
-    return (
-      <View className='flex-1 items-center justify-center bg-white px-6'>
-        <AppText align='center'>Terreno não informado.</AppText>
-      </View>
-    );
+  function handleBack() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace('/(privado)/terrenos');
   }
 
-  return <AllocateGroupContent landId={landId} />;
+  return (
+    <OccupationsLayout title='Alocar Grupo' onBack={handleBack}>
+      {typeof landId === 'string' && landId ? (
+        <AllocateGroupContent landId={landId} />
+      ) : (
+        <View className='flex-1 items-center justify-center px-6'>
+          <AppText align='center'>Terreno não informado.</AppText>
+        </View>
+      )}
+    </OccupationsLayout>
+  );
 }
 
 interface AllocateGroupContentProps {

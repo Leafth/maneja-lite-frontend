@@ -1,28 +1,42 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 
 import { useGroup } from '@/features/groups/hooks';
 import { useLands } from '@/features/lands/hooks';
 import { AppText, Button } from '@/shared/components';
+import colors from '@/styles/colors';
 
-import { LandSelectionCard } from '../components';
+import { LandSelectionCard, OccupationsLayout } from '../components';
 import { useCurrentOccupationByGroup } from '../hooks';
 
 export function MoveGroupScreen() {
+  const router = useRouter();
+
   const { groupId } = useLocalSearchParams<{
     groupId: string;
   }>();
 
-  if (typeof groupId !== 'string' || !groupId) {
-    return (
-      <View className='flex-1 items-center justify-center bg-white px-6'>
-        <AppText align='center'>Grupo não informado.</AppText>
-      </View>
-    );
+  function handleBack() {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace('/(privado)/grupos');
   }
 
-  return <MoveGroupContent groupId={groupId} />;
+  return (
+    <OccupationsLayout title='Movimentar Grupo' onBack={handleBack}>
+      {typeof groupId === 'string' && groupId ? (
+        <MoveGroupContent groupId={groupId} />
+      ) : (
+        <View className='flex-1 items-center justify-center px-5'>
+          <AppText align='center'>Grupo não informado.</AppText>
+        </View>
+      )}
+    </OccupationsLayout>
+  );
 }
 
 interface MoveGroupContentProps {
@@ -44,38 +58,32 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
 
   const isError = groupQuery.isError || landsQuery.isError || occupationQuery.isError;
 
-  function handleRetry() {
+  const isRefreshing =
+    groupQuery.isRefetching || landsQuery.isRefetching || occupationQuery.isRefetching;
+
+  function handleRefresh() {
     void Promise.all([groupQuery.refetch(), landsQuery.refetch(), occupationQuery.refetch()]);
-  }
-
-  if (isError) {
-    return (
-      <View className='flex-1 justify-center gap-4 bg-white px-6'>
-        <AppText weight='bold' align='center'>
-          Não foi possível carregar os dados
-        </AppText>
-
-        <AppText color='muted' align='center'>
-          Verifique sua conexão e tente novamente.
-        </AppText>
-
-        <Button onPress={handleRetry}>Tentar novamente</Button>
-      </View>
-    );
   }
 
   if (isLoading) {
     return (
-      <View className='flex-1 items-center justify-center bg-white'>
-        <ActivityIndicator />
+      <View className='flex-1 items-center justify-center'>
+        <ActivityIndicator color={colors.forestGreen[400]} />
       </View>
     );
   }
 
-  if (!group) {
+  if (isError || !group) {
     return (
-      <View className='flex-1 justify-center bg-white px-6'>
-        <AppText align='center'>Grupo não encontrado.</AppText>
+      <View className='flex-1 justify-center gap-4 px-5'>
+        <AppText color='error' align='center'>
+          {groupQuery.error?.message ??
+            landsQuery.error?.message ??
+            occupationQuery.error?.message ??
+            'Não foi possível carregar os dados.'}
+        </AppText>
+
+        <Button onPress={handleRefresh}>Tentar novamente</Button>
       </View>
     );
   }
@@ -85,14 +93,18 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
   );
 
   return (
-    <ScrollView className='flex-1 bg-white' contentContainerClassName='gap-5 p-5'>
-      <View className='gap-2'>
-        <AppText size='xl' weight='bold'>
+    <ScrollView
+      className='flex-1'
+      contentContainerClassName='px-5 py-4'
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
+    >
+      <View className='gap-1'>
+        <AppText weight='medium' className='tracking-wide'>
           {group.nome.toUpperCase()}
         </AppText>
 
-        <AppText color='muted'>
-          {group.quantidade} animais
+        <AppText size='sm' color='muted'>
+          {group.quantidade} {group.quantidade === 1 ? 'animal' : 'animais'}
           {' · '}
           {currentOccupation
             ? `Atualmente em ${currentOccupation.terreno.nome}`
@@ -100,7 +112,9 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
         </AppText>
       </View>
 
-      <AppText color='muted'>Selecione o terreno de destino:</AppText>
+      <AppText color='muted' className='mb-4 mt-5'>
+        Selecione o terreno de destino:
+      </AppText>
 
       {lands.length === 0 ? (
         <AppText color='muted' align='center'>
@@ -125,7 +139,7 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
       )}
 
       {lands.length > 0 && !hasAvailableLands && (
-        <AppText color='muted' align='center'>
+        <AppText size='sm' color='muted' align='center' className='mt-5'>
           Nenhum terreno disponível para movimentação.
         </AppText>
       )}

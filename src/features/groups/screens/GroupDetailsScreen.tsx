@@ -155,6 +155,18 @@ export function GroupDetailsScreen() {
                 )}
               </View>
             </View>
+            <View className='mt-6'>
+              <Button
+                onPress={() =>
+                  router.push({
+                    pathname: '/(privado)/ocupacoes/movimentar',
+                    params: { groupId: id },
+                  })
+                }
+              >
+                Movimentar Grupo
+              </Button>
+            </View>
           </ScrollView>
         )}
       </SafeAreaView>

@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useState } from 'react';
 
 import { LandStatusBadge } from '@/features/lands/components';
 import type { Land } from '@/features/lands/types';
@@ -20,14 +20,41 @@ export function LandSelectionCard({
   isSelected,
   onPress,
 }: LandSelectionCardProps) {
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (land.status !== 'EM_DESCANSO') return;
+
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+
+    return () => clearInterval(timer);
+  }, [land.status]);
+
   const isAvailable = land.status === 'DISPONIVEL' && !isCurrentLand;
 
-  const { data: currentOccupation } = useCurrentOccupationByLand(
-    land.status === 'OCUPADO' && !isCurrentLand ? land.id : '',
-  );
+  const occupation = useCurrentOccupationByLand(land.status === 'OCUPADO' ? land.id : '');
+
+  const days = land.disponivelEm
+    ? Math.max(0, Math.ceil((new Date(land.disponivelEm).getTime() - now) / 86400000))
+    : null;
 
   function getDescription(): string {
+    if (land.status === 'OCUPADO') {
+      if (occupation.data) {
+        return `Ocupado por: ${occupation.data.grupo.nome}`;
+      }
+
+      if (isCurrentLand) {
+        return 'Terreno atual do grupo';
+      }
+
+      if (occupation.isError) {
+        return 'Não foi possível consultar o grupo';
+      }
+
+      return 'Terreno ocupado';
+    }
+
     if (isCurrentLand) {
       return 'Terreno atual do grupo';
     }
@@ -36,22 +63,8 @@ export function LandSelectionCard({
       return 'Disponível para receber grupo';
     }
 
-    if (land.status === 'OCUPADO') {
-      return currentOccupation?.grupo.nome
-        ? `Ocupado por: ${currentOccupation.grupo.nome}`
-        : 'Ocupado por outro grupo';
-    }
-
-    if (land.disponivelEm) {
-      const availableAt = new Date(land.disponivelEm).getTime();
-
-      const remainingDays = Math.ceil((availableAt - now) / 86_400_000);
-
-      if (remainingDays > 0) {
-        return remainingDays === 1
-          ? 'Indisponível por mais 1 dia'
-          : `Indisponível por mais ${remainingDays} dias`;
-      }
+    if (days !== null && days > 0) {
+      return `Indisponível por mais ${days} ${days === 1 ? 'dia' : 'dias'}`;
     }
 
     return 'Terreno em período de descanso';
@@ -60,27 +73,40 @@ export function LandSelectionCard({
   return (
     <Pressable
       accessibilityRole='button'
+      accessibilityLabel={land.nome}
       accessibilityState={{
         disabled: !isAvailable,
         selected: isSelected,
       }}
       disabled={!isAvailable}
       onPress={onPress}
-      className={`border-black/10 gap-2 rounded-2xl border p-4 ${
-        isAvailable ? 'bg-white' : 'bg-black/5 opacity-60'
+      className={`gap-1 rounded-2xl border px-4 py-3 ${
+        isAvailable
+          ? isSelected
+            ? 'border-forestGreen-400 bg-forestGreen-50'
+            : 'border-neutral-border bg-white'
+          : 'border-gray-400 bg-gray-400'
       }`}
     >
       <View className='flex-row items-center justify-between gap-2'>
-        <View className='flex-1'>
-          <AppText weight='bold'>{land.nome}</AppText>
-        </View>
+        <AppText
+          weight='semiBold'
+          className={`flex-1 ${!isAvailable ? 'text-gray-700' : ''}`}
+          numberOfLines={1}
+        >
+          {land.nome}
+        </AppText>
 
-        <LandStatusBadge status={land.status} />
+        <LandStatusBadge
+          status={land.status}
+          muted={!isAvailable}
+          label={land.status === 'OCUPADO' ? 'Em Uso' : undefined}
+        />
       </View>
 
-      <AppText color='muted'>{getDescription()}</AppText>
-
-      {isSelected && <AppText weight='bold'>Terreno selecionado</AppText>}
+      <AppText size='sm' color='muted'>
+        {getDescription()}
+      </AppText>
     </Pressable>
   );
 }
