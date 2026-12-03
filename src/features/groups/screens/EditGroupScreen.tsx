@@ -1,12 +1,21 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
+
 import Toast from 'react-native-toast-message';
 
 import { AppText, Button } from '@/shared/components';
+import { AppLayout } from '@/shared/components/AppLayout';
+import { ArrowLeftIcon } from 'lucide-react-native';
 import colors from '@/styles/colors';
 
-import { GroupForm, ScreenHeader } from '../components';
+import { GroupForm } from '../components';
 import { useGroup, useUpdateGroup } from '../hooks';
 import type { GroupPayload } from '../types';
 
@@ -62,10 +71,12 @@ export function EditGroupScreen() {
 
     return (
       <ScrollView keyboardShouldPersistTaps='handled' contentContainerClassName='flex-grow'>
-        <View className='px-6 pt-4'>
+        <View className='gap-5 px-5 pb-8 pt-4'>
+          <AppText weight='medium'>EDITAR GRUPO</AppText>
+          <AppText color='muted'>Edite seu grupo</AppText>
           <GroupForm
             initialGroup={group}
-            submitLabel='Salvar alterações'
+            submitLabel='Editar'
             isSubmitting={updateGroup.isPending}
             errorMessage={updateGroup.error?.message}
             onSubmit={handleSubmit}
@@ -76,15 +87,24 @@ export function EditGroupScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      className='flex-1 bg-white'
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <SafeAreaView className='flex-1'>
-        <ScreenHeader title='Editar grupo' onBack={goBack} />
+    <AppLayout active='herd'>
+      <KeyboardAvoidingView
+        className='flex-1 bg-white'
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View className='flex-1'>
+          <Pressable
+            className='px-5 pt-3'
+            accessibilityRole='button'
+            accessibilityLabel='Voltar para grupo'
+            onPress={goBack}
+          >
+            <ArrowLeftIcon size={20} color='#1B4332' />
+          </Pressable>
 
-        {renderContent()}
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+          {renderContent()}
+        </View>
+      </KeyboardAvoidingView>
+    </AppLayout>
   );
 }

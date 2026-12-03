@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import Toast from 'react-native-toast-message';
+import { AppLayout } from '@/shared/components/AppLayout';
 
 import { GroupForm, ScreenHeader } from '../components';
 import { useCreateGroup } from '../hooks';
@@ -33,24 +34,26 @@ export function CreateGroupScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      className='flex-1 bg-white'
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <SafeAreaView className='flex-1'>
-        <ScreenHeader title='Novo grupo' onBack={goBack} />
+    <AppLayout active='herd'>
+      <KeyboardAvoidingView
+        className='flex-1 bg-white'
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View className='flex-1'>
+          <ScreenHeader title='Novo grupo' onBack={goBack} />
 
-        <ScrollView keyboardShouldPersistTaps='handled' contentContainerClassName='flex-grow'>
-          <View className='px-6 pt-4'>
-            <GroupForm
-              submitLabel='Cadastrar'
-              isSubmitting={createGroup.isPending}
-              errorMessage={createGroup.error?.message}
-              onSubmit={handleSubmit}
-            />
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </KeyboardAvoidingView>
+          <ScrollView keyboardShouldPersistTaps='handled' contentContainerClassName='flex-grow'>
+            <View className='px-6 pt-4'>
+              <GroupForm
+                submitLabel='Cadastrar'
+                isSubmitting={createGroup.isPending}
+                errorMessage={createGroup.error?.message}
+                onSubmit={handleSubmit}
+              />
+            </View>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </AppLayout>
   );
 }

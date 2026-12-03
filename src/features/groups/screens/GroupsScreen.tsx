@@ -1,26 +1,17 @@
 import { useRouter } from 'expo-router';
 import { PlusIcon } from 'lucide-react-native';
 import { ActivityIndicator, FlatList, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText, Button } from '@/shared/components';
+import { AppLayout } from '@/shared/components/AppLayout';
 import colors from '@/styles/colors';
 
-import { GroupCard, ScreenHeader } from '../components';
+import { GroupCard } from '../components';
 import { useGroups } from '../hooks';
 
 export function GroupsScreen() {
   const router = useRouter();
   const { data: groups, isLoading, isError, error, refetch, isRefetching } = useGroups();
-
-  function goBack() {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace('/(privado)/dashboard');
-  }
 
   function renderContent() {
     if (isLoading) {
@@ -73,24 +64,29 @@ export function GroupsScreen() {
   }
 
   return (
-    <SafeAreaView className='flex-1 bg-white'>
-      <ScreenHeader title='Rebanho' onBack={goBack} />
+    <AppLayout active='herd'>
+      <View className='flex-1 bg-white'>
+        <AppText weight='medium' className='px-6 pb-4 pt-5'>
+          REBANHO
+        </AppText>
 
-      <AppText color='muted' className='px-6 pb-4'>
-        Cadastre e visualize seus grupos de animais.
-      </AppText>
+        <AppText color='muted' className='px-6 pb-4'>
+          Cadastre e visualize seus grupos de animais.
+        </AppText>
 
-      {renderContent()}
+        {renderContent()}
 
-      <View className='absolute bottom-8 right-6'>
-        <Button
-          size='icon'
-          accessibilityLabel='Cadastrar grupo'
-          onPress={() => router.push('/(privado)/grupos/novo')}
-        >
-          <PlusIcon size={24} color={colors.white} />
-        </Button>
+        <View className='absolute bottom-8 right-6' style={{ width: 48, height: 48 }}>
+          <Button
+            size='icon'
+            style={{ width: 48, height: 48 }}
+            accessibilityLabel='Cadastrar grupo'
+            onPress={() => router.push('/(privado)/grupos/novo')}
+          >
+            <PlusIcon size={24} color={colors.white} />
+          </Button>
+        </View>
       </View>
-    </SafeAreaView>
+    </AppLayout>
   );
 }

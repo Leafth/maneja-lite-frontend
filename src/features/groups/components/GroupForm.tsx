@@ -28,7 +28,7 @@ export function GroupForm({
   const isBusy = isSubmitting || form.isSubmitting;
 
   return (
-    <View className='gap-6'>
+    <View className='gap-5'>
       <Controller
         control={form.control}
         name='nome'
