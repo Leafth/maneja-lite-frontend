@@ -30,6 +30,10 @@ export const appTextStyles = tv({
     color: {
       default: 'text-black-700',
       muted: 'text-gray-700',
+      subtle: 'text-neutral-textSubtle',
+      heading: 'text-neutral-textHead',
+      success: 'text-support-success-solid',
+      warning: 'text-support-warning-solid',
       error: 'text-support-red',
       primary: 'text-lime-700',
       forest: 'text-forestGreen-400',

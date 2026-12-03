@@ -48,6 +48,7 @@ module.exports = {
     border: '#E5EAE6', // Bordas de cards e separadores
     borderSub: '#F0F3F1',
     textMuted: '#6B7A72', // Subtítulos ("Cadastre e visualize...", "Sem grupo...")
+    textSubtle: '#616161', // Rótulos de cards de resumo ("Grupos", "Total na Fazenda")
     textBody: '#2C3531', // Textos principais de leitura
     textHead: '#111A15', // Títulos principais ("TERRENOS", "Curral Sul")
   },

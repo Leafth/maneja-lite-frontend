@@ -7,7 +7,14 @@ import { useAuth, useLogout } from '@/features/auth';
 import { AppText } from '@/shared/components/AppText';
 import { ProfileMenu } from './ProfileMenu';
 
-export function Header() {
+export type HeaderVariant = 'default' | 'greeting';
+
+interface IHeaderProps {
+  /** `greeting` exibe a saudação com o nome do usuário no lugar da marca. */
+  variant?: HeaderVariant;
+}
+
+export function Header({ variant = 'default' }: IHeaderProps) {
   const { user } = useAuth();
   const logout = useLogout();
   const { top } = useSafeAreaInsets();
@@ -20,6 +27,7 @@ export function Header() {
       .map((part) => part[0])
       .join('')
       .toUpperCase() || 'ML';
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? '';
 
   function handleLogout() {
     setIsOpen(false);
@@ -37,7 +45,7 @@ export function Header() {
   }
 
   return (
-    <View className='h-20 flex-row items-center justify-between px-5'>
+    <View className='h-20 flex-row items-center justify-between gap-3 px-5'>
       <Pressable
         style={{ width: 48, height: 48 }}
         className='items-center justify-center rounded-full bg-[#588b68]'
@@ -51,10 +59,21 @@ export function Header() {
           {initials}
         </AppText>
       </Pressable>
-      <View className='flex-row items-center gap-2'>
-        <TargetIcon size={16} color='#111a15' />
-        <AppText size='sm'>Maneja Lite</AppText>
-      </View>
+      {variant === 'greeting' ? (
+        <View className='flex-1 gap-0.5'>
+          <AppText size='sm' color='muted' className='leading-[20px]'>
+            Olá, 👋
+          </AppText>
+          <AppText weight='semiBold' className='leading-[24px]' numberOfLines={1}>
+            {firstName}
+          </AppText>
+        </View>
+      ) : (
+        <View className='flex-row items-center gap-2'>
+          <TargetIcon size={16} color='#111a15' />
+          <AppText size='sm'>Maneja Lite</AppText>
+        </View>
+      )}
       <Modal
         visible={isOpen}
         transparent

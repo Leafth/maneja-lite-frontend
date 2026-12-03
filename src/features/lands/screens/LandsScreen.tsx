@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { PlusIcon } from 'lucide-react-native';
-import { ActivityIndicator, FlatList, Image, Pressable, View } from 'react-native';
-import { AppText, Button } from '@/shared/components';
+import { FlatList, Image, Pressable, View } from 'react-native';
+import { AppText, ErrorState, LoadingState } from '@/shared/components';
 import { LandsLayout, LandCard } from '../components';
 import { useLands } from '../hooks';
 
@@ -17,14 +17,14 @@ export function LandsScreen() {
         )}
       </View>
       {lands.isLoading ? (
-        <View className='flex-1 items-center justify-center'>
-          <ActivityIndicator color='#529E77' />
-        </View>
+        <LoadingState />
       ) : lands.isError ? (
-        <View className='flex-1 justify-center gap-4 px-5'>
-          <AppText color='error'>{lands.error.message}</AppText>
-          <Button onPress={() => void lands.refetch()}>Tentar novamente</Button>
-        </View>
+        <ErrorState
+          title='Não foi possível carregar os terrenos'
+          message={lands.error.message}
+          isRetrying={lands.isRefetching}
+          onRetry={() => void lands.refetch()}
+        />
       ) : (
         <FlatList
           data={lands.data}
