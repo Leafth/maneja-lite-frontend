@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 
 import { useGroups } from '@/features/groups/hooks';
-import { useLands } from '@/features/lands/hooks';
+import { useLand } from '@/features/lands/hooks';
 import { AppText, Button } from '@/shared/components';
+import colors from '@/styles/colors';
 
 import { GroupSelector, OccupationsLayout } from '../components';
 
@@ -29,7 +30,7 @@ export function AllocateGroupScreen() {
       {typeof landId === 'string' && landId ? (
         <AllocateGroupContent landId={landId} />
       ) : (
-        <View className='flex-1 items-center justify-center px-6'>
+        <View className='flex-1 items-center justify-center px-5'>
           <AppText align='center'>Terreno não informado.</AppText>
         </View>
       )}
@@ -45,58 +46,47 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
   const groupsQuery = useGroups();
-  const landsQuery = useLands();
+  const landQuery = useLand(landId);
 
   const groups = groupsQuery.data ?? [];
+  const land = landQuery.data;
 
-  const land = landsQuery.data?.find((item) => item.id === landId);
+  const isLoading = groupsQuery.isPending || landQuery.isPending;
 
-  const selectedGroup = groups.find((group) => group.id === selectedGroupId);
+  const isError = groupsQuery.isError || landQuery.isError;
 
-  const isLoading = groupsQuery.isPending || landsQuery.isPending;
+  const isRefreshing = groupsQuery.isRefetching || landQuery.isRefetching;
 
-  const isError = groupsQuery.isError || landsQuery.isError;
-
-  function handleRetry() {
-    void Promise.all([groupsQuery.refetch(), landsQuery.refetch()]);
-  }
-
-  if (isError) {
-    return (
-      <View className='flex-1 justify-center gap-4 bg-white px-6'>
-        <AppText weight='bold' align='center'>
-          Não foi possível carregar os dados
-        </AppText>
-
-        <AppText color='muted' align='center'>
-          Verifique sua conexão e tente novamente.
-        </AppText>
-
-        <Button onPress={handleRetry}>Tentar novamente</Button>
-      </View>
-    );
+  function handleRefresh() {
+    void Promise.all([groupsQuery.refetch(), landQuery.refetch()]);
   }
 
   if (isLoading) {
     return (
-      <View className='flex-1 items-center justify-center bg-white'>
-        <ActivityIndicator />
+      <View className='flex-1 items-center justify-center'>
+        <ActivityIndicator color={colors.forestGreen[400]} />
       </View>
     );
   }
 
-  if (!land) {
+  if (isError || !land) {
     return (
-      <View className='flex-1 justify-center bg-white px-6'>
-        <AppText align='center'>Terreno não encontrado.</AppText>
+      <View className='flex-1 justify-center gap-4 px-5'>
+        <AppText color='error' align='center'>
+          {landQuery.error?.message ??
+            groupsQuery.error?.message ??
+            'Não foi possível carregar os dados.'}
+        </AppText>
+
+        <Button onPress={handleRefresh}>Tentar novamente</Button>
       </View>
     );
   }
 
   if (land.status !== 'DISPONIVEL') {
     return (
-      <View className='flex-1 justify-center gap-2 bg-white px-6'>
-        <AppText weight='bold' align='center'>
+      <View className='flex-1 justify-center gap-2 px-5'>
+        <AppText weight='medium' align='center'>
           Terreno indisponível
         </AppText>
 
@@ -109,19 +99,12 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
 
   return (
     <ScrollView
-      className='flex-1 bg-white'
-      contentContainerClassName='gap-6 p-5'
+      className='flex-1'
+      contentContainerClassName='gap-5 px-5 py-6'
       keyboardShouldPersistTaps='handled'
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
     >
-      <View className='gap-2'>
-        <AppText size='xl' weight='bold'>
-          ALOCAR GRUPO
-        </AppText>
-
-        <AppText color='muted'>Selecione o grupo que deseja alocar no terreno:</AppText>
-
-        <AppText weight='bold'>{land.nome}</AppText>
-      </View>
+      <AppText color='muted'>Selecione o grupo para alocar em {land.nome}:</AppText>
 
       {groups.length === 0 ? (
         <AppText color='muted' align='center'>
@@ -130,8 +113,6 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
       ) : (
         <GroupSelector groups={groups} value={selectedGroupId} onChange={setSelectedGroupId} />
       )}
-
-      {selectedGroup && <AppText color='muted'>Grupo selecionado: {selectedGroup.nome}</AppText>}
     </ScrollView>
   );
 }

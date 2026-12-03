@@ -95,6 +95,21 @@ export function LandDetailsScreen() {
             }
           >
             <LandSummary land={land.data} />
+            {land.data.status === 'DISPONIVEL' && (
+              <View className='mt-5'>
+                <Button
+                  className='h-[52px]'
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(privado)/ocupacoes/alocar',
+                      params: { landId: land.data.id },
+                    })
+                  }
+                >
+                  Alocar Grupo
+                </Button>
+              </View>
+            )}
           </ScrollView>
         )}
       </SafeAreaView>
