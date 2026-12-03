@@ -199,3 +199,9 @@ Todos os integrantes devem consultar esses documentos antes de iniciar o desenvo
 O módulo de terrenos implementa listagem, cadastro, detalhes, edição e exclusão integrados à API REST. Os contratos e o roteiro de verificação no Expo Go estão em [Terrenos](./docs/lands.md).
 
 Contribuição de Henrique: [integração com a API](https://github.com/Leafth/maneja-lite-frontend/commit/9cfb9fc), [navegação compartilhada](https://github.com/Leafth/maneja-lite-frontend/commit/df449f3) e [telas de terrenos](https://github.com/Leafth/maneja-lite-frontend/commit/950c7fc).
+
+### Atualização do rebanho
+
+As telas de Rebanho usam a navegação compartilhada e apresentam quantidade, terreno atual e menu de edição e exclusão nos detalhes. O fluxo e o roteiro de verificação estão em [Rebanho](./docs/groups.md).
+
+Contribuição de Henrique: [navegação do rebanho](https://github.com/Leafth/maneja-lite-frontend/commit/d61d741) e [detalhes e edição](https://github.com/Leafth/maneja-lite-frontend/commit/436b2c3).
