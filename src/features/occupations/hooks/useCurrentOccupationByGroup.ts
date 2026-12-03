@@ -4,10 +4,19 @@ import { occupationsService } from '../services';
 
 import { occupationKeys } from './occupationKeys';
 
-export function useCurrentOccupationByGroup(groupId: string) {
+interface CurrentOccupationOptions {
+  staleTime?: number;
+  refetchInterval?: number;
+}
+
+export function useCurrentOccupationByGroup(
+  groupId: string,
+  options: CurrentOccupationOptions = {},
+) {
   return useQuery({
     queryKey: occupationKeys.currentByGroup(groupId),
     queryFn: () => occupationsService.currentByGroup(groupId),
     enabled: Boolean(groupId),
+    ...options,
   });
 }

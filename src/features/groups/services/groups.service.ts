@@ -1,22 +1,8 @@
-import { api, ApiError } from '@/infrastructure/api';
+import { api } from '@/infrastructure/api';
 
 import type { Group, GroupPayload, UpdateGroupPayload } from '../types';
 
 export const groupsService = {
-  async currentOccupation(
-    id: string,
-  ): Promise<{ dataEntrada: string; terreno: { nome: string } } | null> {
-    try {
-      return (
-        await api.get<{ dataEntrada: string; terreno: { nome: string } }>(
-          `/grupos/${id}/ocupacao/atual`,
-        )
-      ).data;
-    } catch (error) {
-      if (error instanceof ApiError && error.statusCode === 404) return null;
-      throw error;
-    }
-  },
   async list(): Promise<Group[]> {
     const { data } = await api.get<Group[]>('/grupos');
 

@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { useOccupationHistoryByLand } from '@/features/occupations/hooks';
+import {
+  useCurrentOccupationByLand,
+  useOccupationHistoryByLand,
+} from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
 
-import { landsService } from '../services';
 import type { Land } from '../types';
 
 import { LandStatusBadge } from './LandStatusBadge';
@@ -21,9 +22,7 @@ export function LandSummary({ land }: { land: Land }) {
     return () => clearInterval(timer);
   }, []);
 
-  const occupation = useQuery({
-    queryKey: ['lands', land.id, 'occupation'],
-    queryFn: () => landsService.currentOccupation(land.id),
+  const occupation = useCurrentOccupationByLand(land.id, {
     enabled: land.status === 'OCUPADO',
     staleTime: 0,
     refetchInterval: 60000,

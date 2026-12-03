@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { ArrowLeftIcon, EllipsisVerticalIcon, PencilIcon, Trash2Icon } from 'lucide-react-native';
@@ -15,11 +14,13 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message';
 
 import { GroupOccupationHistory } from '@/features/occupations/components';
-import { useOccupationHistoryByGroup } from '@/features/occupations/hooks';
+import {
+  useCurrentOccupationByGroup,
+  useOccupationHistoryByGroup,
+} from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
 import { ConfirmDeleteModal } from '@/shared/components/ConfirmDeleteModal';
 import { useDeleteGroup, useGroup } from '../hooks';
-import { groupsService } from '../services';
 
 export function GroupDetailsScreen() {
   const router = useRouter();
@@ -29,10 +30,7 @@ export function GroupDetailsScreen() {
   const deleteGroup = useDeleteGroup();
   const history = useOccupationHistoryByGroup(id);
 
-  const occupation = useQuery({
-    queryKey: ['groups', 'occupation', id],
-    queryFn: () => groupsService.currentOccupation(id),
-    enabled: !!id,
+  const occupation = useCurrentOccupationByGroup(id, {
     staleTime: 0,
     refetchInterval: 60000,
   });
