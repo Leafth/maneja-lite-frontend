@@ -1,9 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useCurrentOccupationByLand } from '@/features/occupations/hooks';
 import { useEffect, useState } from 'react';
 import { ChevronRightIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { AppText } from '@/shared/components';
-import { landsService } from '../services';
 import type { Land } from '../types';
 import { LandStatusBadge } from './LandStatusBadge';
 
@@ -13,9 +12,7 @@ export function LandCard({ land, onPress }: { land: Land; onPress: () => void })
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const occupation = useQuery({
-    queryKey: ['lands', land.id, 'occupation'],
-    queryFn: () => landsService.currentOccupation(land.id),
+  const occupation = useCurrentOccupationByLand(land.id, {
     enabled: land.status === 'OCUPADO',
   });
   const days = land.disponivelEm

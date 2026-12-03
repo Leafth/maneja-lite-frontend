@@ -49,6 +49,12 @@ export function GroupsScreen() {
             onPress={() =>
               router.push({ pathname: '/(privado)/grupos/[id]', params: { id: item.id } })
             }
+            onMove={() =>
+              router.push({
+                pathname: '/(privado)/ocupacoes/movimentar',
+                params: { groupId: item.id },
+              })
+            }
           />
         )}
         ListEmptyComponent={

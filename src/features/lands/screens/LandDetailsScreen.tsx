@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+
+import { LandOccupationHistory } from '@/features/occupations/components';
+import { useOccupationHistoryByLand } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
 import { DeleteLandModal, LandSummary } from '../components';
 import { useDeleteLand, useLand } from '../hooks';
@@ -22,13 +25,19 @@ export function LandDetailsScreen() {
   const { top } = useSafeAreaInsets();
   const land = useLand(id);
   const remove = useDeleteLand(id);
+  const history = useOccupationHistoryByLand(id);
+
+  const { refetch: refetchHistory } = history;
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle('light');
+      void refetchHistory();
       return () => setStatusBarStyle('dark');
-    }, []),
+    }, [refetchHistory]),
   );
 
   async function handleDelete() {
@@ -89,12 +98,33 @@ export function LandDetailsScreen() {
             contentContainerClassName='p-5'
             refreshControl={
               <RefreshControl
-                refreshing={land.isRefetching}
-                onRefresh={() => void land.refetch()}
+                refreshing={land.isRefetching || history.isRefetching}
+                onRefresh={() => {
+                  void land.refetch();
+                  void history.refetch();
+                }}
               />
             }
           >
             <LandSummary land={land.data} />
+
+            {land.data.status === 'DISPONIVEL' && (
+              <View className='mt-5'>
+                <Button
+                  className='h-[52px]'
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(privado)/ocupacoes/alocar',
+                      params: { landId: id },
+                    })
+                  }
+                >
+                  Alocar Grupo
+                </Button>
+              </View>
+            )}
+
+            <LandOccupationHistory history={history} status={land.data.status} />
           </ScrollView>
         )}
       </SafeAreaView>
