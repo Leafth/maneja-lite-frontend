@@ -1,13 +1,56 @@
 import '../../global.css';
 
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { useAuth } from '@/features/auth';
+import { ScreenLoader } from '@/shared/components';
+import { AppProviders } from '@/shared/providers';
+
+function RootNavigator() {
+  const { isAuthenticated, isInitializing, hasSessionError } = useAuth();
+
+  if (isInitializing) {
+    return <ScreenLoader />;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name='index' />
+
+      <Stack.Protected guard={!isAuthenticated && !hasSessionError}>
+        <Stack.Screen name='(publico)' />
+      </Stack.Protected>
+
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen name='(privado)' />
+      </Stack.Protected>
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    'HostGrotesk-Light': require('../../assets/fonts/HostGrotesk-Light.ttf'),
+    'HostGrotesk-Regular': require('../../assets/fonts/HostGrotesk-Regular.ttf'),
+    'HostGrotesk-Medium': require('../../assets/fonts/HostGrotesk-Medium.ttf'),
+    'HostGrotesk-SemiBold': require('../../assets/fonts/HostGrotesk-SemiBold.ttf'),
+    'HostGrotesk-Bold': require('../../assets/fonts/HostGrotesk-Bold.ttf'),
+  });
+
+  if (fontError) {
+    throw fontError;
+  }
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    />
+    <AppProviders>
+      <StatusBar style='dark' />
+      <RootNavigator />
+    </AppProviders>
   );
 }
