@@ -5,6 +5,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-nativ
 import { useGroups } from '@/features/groups/hooks';
 import { useLand } from '@/features/lands/hooks';
 import { AppText, Button } from '@/shared/components';
+import { usePullToRefresh } from '@/shared/hooks';
 import colors from '@/styles/colors';
 
 import { GroupSelector, OccupationsLayout } from '../components';
@@ -59,11 +60,9 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
 
   const isError = groupsQuery.isError || landQuery.isError;
 
-  const isRefreshing = groupsQuery.isRefetching || landQuery.isRefetching;
-
-  function handleRefresh() {
-    void Promise.all([groupsQuery.refetch(), landQuery.refetch()]);
-  }
+  const { isRefreshing, onRefresh } = usePullToRefresh(() =>
+    Promise.all([groupsQuery.refetch(), landQuery.refetch()]),
+  );
 
   function handleAllocateGroup() {
     if (!selectedGroup || land?.status !== 'DISPONIVEL') {
@@ -97,7 +96,7 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
             'Não foi possível carregar os dados.'}
         </AppText>
 
-        <Button onPress={handleRefresh}>Tentar novamente</Button>
+        <Button onPress={onRefresh}>Tentar novamente</Button>
       </View>
     );
   }
@@ -121,7 +120,7 @@ function AllocateGroupContent({ landId }: AllocateGroupContentProps) {
       className='flex-1'
       contentContainerClassName='gap-5 px-5 py-6'
       keyboardShouldPersistTaps='handled'
-      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
     >
       <AppText color='muted'>Selecione o grupo para alocar em {land.nome}:</AppText>
 

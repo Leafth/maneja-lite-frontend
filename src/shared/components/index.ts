@@ -7,6 +7,7 @@ export { Logo } from './Logo';
 export { AppToast } from './AppToast';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
+export { FloatingActionButton } from './FloatingActionButton';
 export { LoadingState } from './LoadingState';
 export { ScreenLoader } from './ScreenLoader';
 export { SectionTitle } from './SectionTitle';

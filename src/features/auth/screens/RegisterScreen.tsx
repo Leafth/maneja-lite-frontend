@@ -15,11 +15,13 @@ import { AppText } from '@/shared/components/AppText';
 import { Button } from '@/shared/components/Button';
 import { FormGroup } from '@/shared/components/FormGroup';
 import { Input } from '@/shared/components/Input';
+import { useFocusAfterTransition } from '@/shared/hooks';
 import colors from '@/styles/colors';
 
 import { useRegisterForm } from '../hooks/useRegisterForm';
 
 export function RegisterScreen() {
+  const nameInputRef = useRef<TextInputInstance>(null);
   const emailInputRef = useRef<TextInputInstance>(null);
   const passwordInputRef = useRef<TextInputInstance>(null);
   const confirmPasswordInputRef = useRef<TextInputInstance>(null);
@@ -28,6 +30,8 @@ export function RegisterScreen() {
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
 
   const { control, onSubmit, goBack, isValid, isSubmitting, isError, error } = useRegisterForm();
+
+  useFocusAfterTransition(nameInputRef);
 
   return (
     <KeyboardAvoidingView
@@ -63,7 +67,7 @@ export function RegisterScreen() {
               render={({ field, fieldState }) => (
                 <FormGroup label='Nome' error={fieldState.error?.message}>
                   <Input
-                    autoFocus
+                    ref={nameInputRef}
                     placeholder='João Silva'
                     autoCapitalize='words'
                     autoCorrect={false}

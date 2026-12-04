@@ -1,10 +1,15 @@
 import { useRouter } from 'expo-router';
-import { PlusIcon } from 'lucide-react-native';
 import { FlatList, View } from 'react-native';
 
-import { AppText, Button, EmptyState, ErrorState, LoadingState } from '@/shared/components';
+import {
+  AppText,
+  EmptyState,
+  ErrorState,
+  FloatingActionButton,
+  LoadingState,
+} from '@/shared/components';
 import { AppLayout } from '@/shared/components/AppLayout';
-import colors from '@/styles/colors';
+import { usePullToRefresh } from '@/shared/hooks';
 
 import { GroupCard } from '../components';
 import { useGroups } from '../hooks';
@@ -12,6 +17,7 @@ import { useGroups } from '../hooks';
 export function GroupsScreen() {
   const router = useRouter();
   const { data: groups, isLoading, isError, error, refetch, isRefetching } = useGroups();
+  const { isRefreshing, onRefresh } = usePullToRefresh(refetch);
 
   function renderContent() {
     if (isLoading) {
@@ -33,9 +39,9 @@ export function GroupsScreen() {
       <FlatList
         data={groups}
         keyExtractor={(group) => group.id}
-        contentContainerClassName='flex-grow gap-3 px-6 pb-28'
-        refreshing={isRefetching}
-        onRefresh={() => void refetch()}
+        contentContainerClassName='flex-grow gap-3 px-5 pb-28'
+        refreshing={isRefreshing}
+        onRefresh={onRefresh}
         renderItem={({ item }) => (
           <GroupCard
             group={item}
@@ -59,27 +65,18 @@ export function GroupsScreen() {
 
   return (
     <AppLayout>
-      <View className='flex-1 bg-white'>
-        <AppText weight='medium' className='px-6 pb-4 pt-5'>
-          REBANHO
-        </AppText>
-
-        <AppText color='muted' className='px-6 pb-4'>
-          Cadastre e visualize seus grupos de animais.
-        </AppText>
+      <View className='flex-1'>
+        <View className='gap-3 px-5 pb-5 pt-5'>
+          <AppText weight='medium'>REBANHO</AppText>
+          <AppText color='muted'>Cadastre e visualize seus grupos de animais.</AppText>
+        </View>
 
         {renderContent()}
 
-        <View className='absolute bottom-8 right-6' style={{ width: 48, height: 48 }}>
-          <Button
-            size='icon'
-            style={{ width: 48, height: 48 }}
-            accessibilityLabel='Cadastrar grupo'
-            onPress={() => router.push('/(privado)/(tabs)/grupos/novo')}
-          >
-            <PlusIcon size={24} color={colors.white} />
-          </Button>
-        </View>
+        <FloatingActionButton
+          accessibilityLabel='Cadastrar grupo'
+          onPress={() => router.push('/(privado)/(tabs)/grupos/novo')}
+        />
       </View>
     </AppLayout>
   );
