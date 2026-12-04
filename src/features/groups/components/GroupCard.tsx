@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from 'lucide-react-native';
+import { ArrowRightLeftIcon, ChevronRightIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/shared/components';
@@ -35,12 +35,12 @@ export function GroupCard({ group, onPress, onMove }: GroupCardProps) {
         accessibilityRole='button'
         accessibilityLabel={`Movimentar grupo ${group.nome}`}
         onPress={onMove}
-        className='mt-5 h-[34px] w-[92px] flex-row items-center justify-center rounded-xl bg-[#648FF2] active:opacity-80'
+        className='mt-5 h-[40px] w-[92px] flex-row items-center justify-center gap-1.5 rounded-xl bg-[#648FF2] active:opacity-80'
       >
         <AppText size='sm' weight='medium' className='text-forestGreen-50'>
           Mover
         </AppText>
-        <ChevronRightIcon size={16} color={colors.forestGreen[50]} />
+        <ArrowRightLeftIcon size={16} color={colors.forestGreen[50]} />
       </Pressable>
     </View>
   );
