@@ -266,5 +266,3 @@ Para facilitar a organização e a manutenção do projeto, a documentação té
 Todos os integrantes devem consultar esses documentos antes de iniciar o desenvolvimento de novas funcionalidades.
 
 As telas de Rebanho usam a navegação compartilhada e apresentam quantidade, terreno atual e menu de edição e exclusão nos detalhes. O fluxo e o roteiro de verificação estão em [Rebanho](./docs/groups.md).
-
-Todos os integrantes devem consultar esses documentos antes de iniciar o desenvolvimento de novas funcionalidades.
