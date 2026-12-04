@@ -46,12 +46,12 @@ A API deverá estar em execução e acessível ao dispositivo utilizado para exe
 
 #### Entidades
 
-| Entidade | Responsabilidade                                 |
-| -------- | ------------------------------------------------ |
-| Usuário  | Gerenciamento de acesso à aplicação              |
-| Grupo    | Representação dos grupos de animais              |
-| Terreno  | Representação das áreas destinadas ao pastejo    |
-| Ocupação | Registro da utilização dos terrenos pelos grupos |
+| Entidade | Principais atributos | Responsabilidade |
+| --- | --- | --- |
+| Usuário | `id`, `nome`, `email`, `senha`| Identificar o usuário e permitir a autenticação. |
+| Grupo | `id`, `nome`, `quantidade` | Representar um grupo e sua quantidade de animais. |
+| Terreno | `id`, `nome`, `periodoDescanso`, `status`, `disponivelEm` | Representar uma área de pastejo e indicar sua disponibilidade. |
+| Ocupação | `id`, `grupoId`, `terrenoId`, `dataEntrada`, `dataSaida`, `descansoAte` | Registrar a entrada e a saída de um grupo em um terreno e o fim do descanso associado à ocupação. |
 
 #### Endpoints
 
