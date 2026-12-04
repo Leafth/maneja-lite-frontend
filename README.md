@@ -145,16 +145,14 @@ A aplicação mobile está sendo desenvolvida utilizando React Native, Expo e Ty
 
 **Protótipo:** [Link do Figma](https://www.figma.com/design/dR2a6QE0C6r6LQHtgH9QZs/App?node-id=0-1&t=1h1nOjhN9UqIg8CJ-1)
 
-#### Funcionalidades previstas
+#### Funcionalidades implementadas
 
-- Autenticação de usuários.
-- Cadastro e gerenciamento de grupos de animais.
-- Cadastro e gerenciamento de terrenos.
-- Registro de ocupações e movimentações.
-- Acompanhamento da disponibilidade dos terrenos.
-- Consulta ao histórico de ocupações.
-- Validação de formulários.
-- Feedback de carregamento, sucesso e erro.
+- **Autenticação:** cadastro de conta, login, restauração da sessão e saída da conta.
+- **Início:** resumo do manejo com os totais de grupos, animais e terrenos, além da situação das áreas disponíveis, em uso ou em descanso.
+- **Rebanho:** listagem, cadastro, edição e exclusão de grupos, com consulta da quantidade de animais e do terreno atual.
+- **Terrenos:** listagem, cadastro, edição e exclusão de áreas, com consulta do status, do período de descanso e da disponibilidade.
+- **Ocupações:** alocação inicial de um grupo, movimentação entre terrenos e consulta ao histórico por grupo ou por terreno.
+- **Navegação e feedback:** abas Início, Rebanho e Terrenos, indicadores de carregamento, mensagens de sucesso, estados de lista vazia e opções de tentar novamente em caso de falha.
 
 ### Organização Git
 
