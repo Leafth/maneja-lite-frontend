@@ -3,7 +3,7 @@
 **Disciplina:** Programação para Dispositivos Móveis  
 **Período:** 2026.2  
 **Projeto:** Maneja Lite  
-**Equipe:** [Número da equipe]
+**Equipe:** 03
 
 | Nome completo | Matrícula | Turma | Turno | GitHub |
 |---|---|---|---|---|
@@ -59,6 +59,9 @@ Os endpoints utilizados pela aplicação serão documentados conforme a integra�
 
 | Método | Recurso | Finalidade |
 |---|---|---|
+| POST | Login | Entrar e obter o token JWT |
+| POST | Registro | Cadastrar um usuário |
+| GET | Me | Consultar o perfil autenticado |
 | GET | Grupos | Consultar grupos cadastrados |
 | POST | Grupos | Cadastrar grupos |
 | PUT/PATCH | Grupos | Atualizar grupos |
@@ -74,7 +77,36 @@ As rotas exatas, os contratos de entrada e saída e os códigos de resposta deve
 
 #### Validações
 
-[texto das validações]
+O aplicativo usa React Hook Form e Zod para validar os campos antes de enviar os dados à API. As mensagens de validação aparecem junto ao campo correspondente. O botão de envio fica desabilitado enquanto o formulário está inválido ou a requisição está em andamento.
+
+##### Login
+
+| Campo | Regra | Mensagem de erro |
+| --- | --- | --- |
+| E-mail | Obrigatório | `Informe seu e-mail.` |
+| E-mail | Deve ter formato de e-mail válido | `Informe um e-mail válido.` |
+| Senha | Obrigatória | `Informe sua senha.` |
+
+##### Cadastro de usuário
+
+| Campo | Regra | Mensagem de erro |
+| --- | --- | --- |
+| Nome | Obrigatório. Espaços no início e no fim são removidos antes da validação. | `Informe seu nome.` |
+| E-mail | Obrigatório | `Informe seu e-mail.` |
+| E-mail | Deve ter formato de e-mail válido | `Informe um e-mail válido.` |
+| Senha | Deve ter pelo menos 6 caracteres | `A senha deve possuir pelo menos 6 caracteres.` |
+| Confirmar senha | Obrigatório | `Confirme sua senha.` |
+| Confirmar senha | Deve ser igual à senha informada | `As senhas não coincidem.` |
+
+##### Erros de API e conexão
+
+| Fluxo | Situação | Resposta do aplicativo |
+| --- | --- | --- |
+| Login | E-mail ou senha incorretos (`401`) | Exibe `Email ou senha inválidos.` no formulário. |
+| Cadastro | E-mail já cadastrado (`409`) | Exibe `Já existe um usuário cadastrado com este email.` no formulário. |
+| Login ou cadastro | O app não consegue se comunicar com a API | Exibe `Não foi possível estabelecer comunicação com o servidor.` |
+| Restauração da sessão | A API rejeita o token salvo (`401`) | Encerra a sessão e direciona o usuário para o login. |
+| Restauração da sessão | Falha de conexão ao consultar o perfil | Exibe `Não foi possível restaurar sua sessão` e oferece o botão `Tentar novamente`. |
 
 #### Persistência
 
@@ -84,7 +116,7 @@ Os dados serão persistidos no banco de dados SQLite da API REST, utilizando o P
 
 A aplicação mobile está sendo desenvolvida utilizando React Native, Expo e TypeScript, com execução em dispositivos físicos por meio do Expo Go.
 
-**Protótipo:** [Llink do Figma]
+**Protótipo:** [Link do Figma](https://www.figma.com/design/dR2a6QE0C6r6LQHtgH9QZs/App?node-id=0-1&t=1h1nOjhN9UqIg8CJ-1)
 
 #### Funcionalidades previstas
 
@@ -113,8 +145,14 @@ As branches de funcionalidades são criadas a partir da `develop` e integradas p
 
 | Integrante | Responsabilidade | Referência |
 |---|---|---|
-| [Nome do integrante] | Configuração inicial do frontend | [Pull Request] |
-| [Nome do integrante] | [Funcionalidade] | [Pull Request] |
+| Carlos Eduardo | Configuração inicial do frontend | [Pull Request #1](https://github.com/Leafth/maneja-lite-frontend/pull/1) |
+| Carlos Eduardo | Publicação na main da configuração inicial do projeto | [Pull Request #2](https://github.com/Leafth/maneja-lite-frontend/pull/2) |
+| Carlos Eduardo | Implementação da infraestrutura e autenticação | [Pull Request #3](https://github.com/Leafth/maneja-lite-frontend/pull/3) |
+| Lizandra Pinheiro | Implementação de gerenciamento de grupos de animais | [Pull Request #4](https://github.com/Leafth/maneja-lite-frontend/pull/4) |
+| Henrique Nunes | implementação de gerenciamento de terrenos | [Pull Request #5](https://github.com/Leafth/maneja-lite-frontend/pull/5) |
+| Henrique Nunes | atualização da navegação e detalhes do rebanho | [Pull Request #6](https://github.com/Leafth/maneja-lite-frontend/pull/6) |
+| Felipe Lima | Implementação de gerenciamento de ocupações | [Pull Request #7](https://github.com/Leafth/maneja-lite-frontend/pull/7) |
+| Tobias Alves | implementação da navegação por abas entre os módulos | [Pull Request #8](https://github.com/Leafth/maneja-lite-frontend/pull/8) |
 
 As contribuições serão atualizadas durante o desenvolvimento do projeto.
 
@@ -173,13 +211,18 @@ git switch develop
 npm install
 ```
 
-### 5. Executar a aplicação
+### 5. Configurar o .env
+```env
+EXPO_PUBLIC_API_URL=http://SEU_IP:3000/api
+```
+
+### 6. Executar a aplicação
 
 ```bash
 npx expo start
 ```
 
-Após iniciar o servidor de desenvolvimento, escaneie o QR Code utilizando o Expo Go.
+Após iniciar o servidor de desenvolvimento e a api, escaneie o QR Code utilizando o Expo Go.
 
 O computador e o dispositivo móvel devem estar conectados à mesma rede para utilização da conexão local padrão.
 ## Documentação complementar
