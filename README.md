@@ -153,6 +153,7 @@ As branches de funcionalidades são criadas a partir da `develop` e integradas p
 | Henrique Nunes | atualização da navegação e detalhes do rebanho | [Pull Request #6](https://github.com/Leafth/maneja-lite-frontend/pull/6) |
 | Felipe Lima | Implementação de gerenciamento de ocupações | [Pull Request #7](https://github.com/Leafth/maneja-lite-frontend/pull/7) |
 | Tobias Alves | implementação da navegação por abas entre os módulos | [Pull Request #8](https://github.com/Leafth/maneja-lite-frontend/pull/8) |
+| Tobias Alves | implementação da tela inicial com resumo do manejo | [Pull Request #9](https://github.com/Leafth/maneja-lite-frontend/pull/9) |
 
 As contribuições serão atualizadas durante o desenvolvimento do projeto.
 
