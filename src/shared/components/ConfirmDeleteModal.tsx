@@ -21,11 +21,15 @@ export function ConfirmDeleteModal({
       visible={visible}
       transparent
       animationType='fade'
+      // Android: o overlay também cobre a barra de status e a de navegação.
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={() => {
         if (!pending) onCancel();
       }}
     >
-      <View className='bg-black/40 flex-1 items-center justify-center px-8'>
+      {/* `bg-black/40` não gera estilo: a paleta do projeto não tem `black` sem tom. */}
+      <View className='flex-1 items-center justify-center bg-black-900/50 px-8'>
         <Pressable
           className='absolute inset-0'
           disabled={pending}

@@ -14,7 +14,8 @@ export function AppLayout({ children, headerVariant }: PropsWithChildren<IAppLay
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className='flex-1 bg-[#94c4ab]'>
       <Header variant={headerVariant} />
-      <View className='flex-1 rounded-t-2xl bg-white'>{children}</View>
+      {/* overflow-hidden: fundos das telas respeitam o arredondamento do topo. */}
+      <View className='flex-1 overflow-hidden rounded-t-2xl bg-white'>{children}</View>
     </SafeAreaView>
   );
 }

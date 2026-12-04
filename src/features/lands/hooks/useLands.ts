@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { landsService } from '../services';
 import type { LandPayload } from '../types';
 import { useCallback } from 'react';
-import { useFocusEffect } from 'expo-router';
+
+import { useRefreshOnFocus } from '@/shared/hooks';
 
 export const landKeys = { all: ['lands'] as const };
 export function useLands() {
@@ -11,12 +12,7 @@ export function useLands() {
     queryFn: landsService.list,
     refetchInterval: 60000,
   });
-  const { refetch } = query;
-  useFocusEffect(
-    useCallback(() => {
-      void refetch();
-    }, [refetch]),
-  );
+  useRefreshOnFocus(query.refetch);
   return query;
 }
 
@@ -28,11 +24,10 @@ export function useLand(id: string) {
     refetchInterval: 60000,
   });
   const { refetch } = query;
-  useFocusEffect(
-    useCallback(() => {
-      if (id) void refetch();
-    }, [id, refetch]),
-  );
+  const refreshLand = useCallback(() => {
+    if (id) void refetch();
+  }, [id, refetch]);
+  useRefreshOnFocus(refreshLand);
   return query;
 }
 

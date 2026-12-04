@@ -16,7 +16,7 @@ import Toast from 'react-native-toast-message';
 import { LandOccupationHistory } from '@/features/occupations/components';
 import { useOccupationHistoryByLand } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
-import { useGoBack } from '@/shared/hooks';
+import { useGoBack, usePullToRefresh } from '@/shared/hooks';
 import { DeleteLandModal, LandSummary } from '../components';
 import { useDeleteLand, useLand } from '../hooks';
 
@@ -30,6 +30,9 @@ export function LandDetailsScreen() {
   const history = useOccupationHistoryByLand(id);
 
   const { refetch: refetchHistory } = history;
+  const { isRefreshing, onRefresh } = usePullToRefresh(() =>
+    Promise.all([land.refetch(), history.refetch()]),
+  );
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -98,15 +101,7 @@ export function LandDetailsScreen() {
         ) : (
           <ScrollView
             contentContainerClassName='p-5'
-            refreshControl={
-              <RefreshControl
-                refreshing={land.isRefetching || history.isRefetching}
-                onRefresh={() => {
-                  void land.refetch();
-                  void history.refetch();
-                }}
-              />
-            }
+            refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
           >
             <LandSummary land={land.data} />
 

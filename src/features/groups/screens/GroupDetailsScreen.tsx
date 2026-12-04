@@ -19,7 +19,7 @@ import {
   useOccupationHistoryByGroup,
 } from '@/features/occupations/hooks';
 import { AppText, Button } from '@/shared/components';
-import { useGoBack } from '@/shared/hooks';
+import { useGoBack, usePullToRefresh } from '@/shared/hooks';
 import { ConfirmDeleteModal } from '@/shared/components/ConfirmDeleteModal';
 import { useDeleteGroup, useGroup } from '../hooks';
 
@@ -40,6 +40,9 @@ export function GroupDetailsScreen() {
   const { refetch: refetchGroup } = group;
   const { refetch: refetchOccupation } = occupation;
   const { refetch: refetchHistory } = history;
+  const { isRefreshing, onRefresh } = usePullToRefresh(() =>
+    Promise.all([group.refetch(), occupation.refetch(), history.refetch()]),
+  );
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -120,16 +123,7 @@ export function GroupDetailsScreen() {
         ) : (
           <ScrollView
             contentContainerClassName='px-5 py-6'
-            refreshControl={
-              <RefreshControl
-                refreshing={group.isRefetching || occupation.isRefetching || history.isRefetching}
-                onRefresh={() => {
-                  void group.refetch();
-                  void occupation.refetch();
-                  void history.refetch();
-                }}
-              />
-            }
+            refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
           >
             <View className='flex-row items-start gap-4'>
               <View className='flex-1 items-center gap-2'>

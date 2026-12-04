@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Alert, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TargetIcon } from 'lucide-react-native';
 
 import { useAuth, useLogout } from '@/features/auth';
 import { AppText } from '@/shared/components/AppText';
@@ -10,7 +9,7 @@ import { ProfileMenu } from './ProfileMenu';
 export type HeaderVariant = 'default' | 'greeting';
 
 interface IHeaderProps {
-  /** `greeting` exibe a saudação com o nome do usuário no lugar da marca. */
+  /** `greeting` exibe a saudação com o nome do usuário ao lado do avatar. */
   variant?: HeaderVariant;
 }
 
@@ -31,21 +30,13 @@ export function Header({ variant = 'default' }: IHeaderProps) {
 
   function handleLogout() {
     setIsOpen(false);
-    Alert.alert('Sair da conta', 'Deseja realmente encerrar sua sessão?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Sair',
-        style: 'destructive',
-        onPress: () =>
-          logout.mutate(undefined, {
-            onError: () => Alert.alert('Erro', 'Não foi possível concluir a saída da conta.'),
-          }),
-      },
-    ]);
+    logout.mutate(undefined, {
+      onError: () => Alert.alert('Erro', 'Não foi possível concluir a saída da conta.'),
+    });
   }
 
   return (
-    <View className='h-20 flex-row items-center justify-between gap-3 px-5'>
+    <View className='h-20 flex-row items-center gap-3 px-5'>
       <Pressable
         style={{ width: 48, height: 48 }}
         className='items-center justify-center rounded-full bg-[#588b68]'
@@ -55,11 +46,11 @@ export function Header({ variant = 'default' }: IHeaderProps) {
         accessibilityLabel='Abrir menu do perfil'
         accessibilityState={{ expanded: isOpen, busy: logout.isPending }}
       >
-        <AppText color='white' size='sm'>
+        <AppText color='white' size='lg' weight='medium'>
           {initials}
         </AppText>
       </Pressable>
-      {variant === 'greeting' ? (
+      {variant === 'greeting' && (
         <View className='flex-1 gap-0.5'>
           <AppText size='sm' color='muted' className='leading-[20px]'>
             Olá, 👋
@@ -67,11 +58,6 @@ export function Header({ variant = 'default' }: IHeaderProps) {
           <AppText weight='semiBold' className='leading-[24px]' numberOfLines={1}>
             {firstName}
           </AppText>
-        </View>
-      ) : (
-        <View className='flex-row items-center gap-2'>
-          <TargetIcon size={16} color='#111a15' />
-          <AppText size='sm'>Maneja Lite</AppText>
         </View>
       )}
       <Modal
