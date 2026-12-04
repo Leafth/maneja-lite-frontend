@@ -4,6 +4,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-nativ
 import { useGroup } from '@/features/groups/hooks';
 import { useLands } from '@/features/lands/hooks';
 import { AppText, Button } from '@/shared/components';
+import { usePullToRefresh } from '@/shared/hooks';
 import colors from '@/styles/colors';
 
 import { LandSelectionCard, OccupationsLayout } from '../components';
@@ -57,12 +58,9 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
 
   const isError = groupQuery.isError || landsQuery.isError || occupationQuery.isError;
 
-  const isRefreshing =
-    groupQuery.isRefetching || landsQuery.isRefetching || occupationQuery.isRefetching;
-
-  function handleRefresh() {
-    void Promise.all([groupQuery.refetch(), landsQuery.refetch(), occupationQuery.refetch()]);
-  }
+  const { isRefreshing, onRefresh } = usePullToRefresh(() =>
+    Promise.all([groupQuery.refetch(), landsQuery.refetch(), occupationQuery.refetch()]),
+  );
 
   function handleSelectLand(landId: string) {
     const land = lands.find((item) => item.id === landId);
@@ -99,7 +97,7 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
             'Não foi possível carregar os dados.'}
         </AppText>
 
-        <Button onPress={handleRefresh}>Tentar novamente</Button>
+        <Button onPress={onRefresh}>Tentar novamente</Button>
       </View>
     );
   }
@@ -112,7 +110,7 @@ function MoveGroupContent({ groupId }: MoveGroupContentProps) {
     <ScrollView
       className='flex-1'
       contentContainerClassName='px-5 py-4'
-      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
     >
       <View className='gap-1'>
         <AppText weight='medium' className='tracking-wide'>
