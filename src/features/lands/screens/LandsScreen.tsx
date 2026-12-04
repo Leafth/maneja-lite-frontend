@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
-import { PlusIcon } from 'lucide-react-native';
-import { FlatList, Image, Pressable, View } from 'react-native';
-import { AppText, ErrorState, LoadingState } from '@/shared/components';
+import { FlatList, Image, View } from 'react-native';
+import { AppText, ErrorState, FloatingActionButton, LoadingState } from '@/shared/components';
+import { usePullToRefresh } from '@/shared/hooks';
 import { LandsLayout, LandCard } from '../components';
 import { useLands } from '../hooks';
 
 export function LandsScreen() {
   const router = useRouter();
   const lands = useLands();
+  const { isRefreshing, onRefresh } = usePullToRefresh(lands.refetch);
   return (
     <LandsLayout>
       <View className='gap-3 px-5 pb-5 pt-5'>
@@ -29,8 +30,8 @@ export function LandsScreen() {
         <FlatList
           data={lands.data}
           keyExtractor={(land) => land.id}
-          refreshing={lands.isRefetching}
-          onRefresh={() => void lands.refetch()}
+          refreshing={isRefreshing}
+          onRefresh={onRefresh}
           contentContainerClassName='flex-grow gap-3 px-5 pb-24'
           renderItem={({ item }) => (
             <LandCard
@@ -56,15 +57,10 @@ export function LandsScreen() {
           }
         />
       )}
-      <Pressable
-        accessibilityRole='button'
+      <FloatingActionButton
         accessibilityLabel='Cadastrar terreno'
         onPress={() => router.push('/(privado)/(tabs)/terrenos/novo')}
-        style={{ width: 48, height: 48 }}
-        className='absolute bottom-24 right-5 items-center justify-center rounded-xl bg-[#529E77]'
-      >
-        <PlusIcon color='white' size={24} />
-      </Pressable>
+      />
     </LandsLayout>
   );
 }
