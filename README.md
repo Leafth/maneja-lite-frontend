@@ -55,25 +55,34 @@ A API deverá estar em execução e acessível ao dispositivo utilizado para exe
 
 #### Endpoints
 
-Os endpoints utilizados pela aplicação serão documentados conforme a integração com a API REST.
+A API local usa a base `http://localhost:3000/api`. As rotas protegidas recebem o cabeçalho `Authorization: Bearer <token>`. Login e cadastro são públicos. Nos exemplos, substitua os IDs pelos valores retornados pela API. Algumas respostas mostram apenas os campos principais.
 
-| Método | Recurso | Finalidade |
-|---|---|---|
-| POST | Login | Entrar e obter o token JWT |
-| POST | Registro | Cadastrar um usuário |
-| GET | Me | Consultar o perfil autenticado |
-| GET | Grupos | Consultar grupos cadastrados |
-| POST | Grupos | Cadastrar grupos |
-| PUT/PATCH | Grupos | Atualizar grupos |
-| DELETE | Grupos | Excluir grupos |
-| GET | Terrenos | Consultar terrenos cadastrados |
-| POST | Terrenos | Cadastrar terrenos |
-| PUT/PATCH | Terrenos | Atualizar terrenos |
-| DELETE | Terrenos | Excluir terrenos |
-| GET | Ocupações | Consultar registros de ocupação |
-| POST | Ocupações | Registrar movimentações |
+| Método | Rota | Finalidade | Exemplo de entrada | Exemplo de resposta |
+| --- | --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Cadastrar usuário | `{"nome":"Ana","email":"ana@example.com","senha":"exemplo123"}` | `201` · `{"id":"<usuarioId>","nome":"Ana","email":"ana@example.com"}` |
+| `POST` | `/api/auth/login` | Entrar e obter um JWT | `{"email":"ana@example.com","senha":"exemplo123"}` | `200` · `{"token":"<jwt>","usuario":{"id":"<usuarioId>","nome":"Ana","email":"ana@example.com"}}` |
+| `GET` | `/api/auth/me` | Consultar o perfil autenticado | Cabeçalho Bearer, sem corpo | `200` · `{"id":"<usuarioId>","nome":"Ana","email":"ana@example.com"}` |
+| `GET` | `/api/resumo` | Consultar os totais do manejo | Sem corpo | `200` · `{"terrenos":1,"grupos":1,"animais":12}` |
+| `GET` | `/api/grupos` | Listar grupos | Sem corpo | `200` · `[{"id":"<grupoId>","nome":"Lote A","quantidade":12}]` |
+| `GET` | `/api/grupos/:id` | Consultar um grupo | `:id` do grupo | `200` · `{"id":"<grupoId>","nome":"Lote A","quantidade":12}` |
+| `POST` | `/api/grupos` | Cadastrar grupo | `{"nome":"Lote A","quantidade":12}` | `201` · `{"id":"<grupoId>","nome":"Lote A","quantidade":12}` |
+| `PATCH` | `/api/grupos/:id` | Editar grupo | `:id` do grupo e `{"quantidade":14}` | `200` · `{"id":"<grupoId>","nome":"Lote A","quantidade":14}` |
+| `DELETE` | `/api/grupos/:id` | Inativar grupo | `:id` do grupo, sem corpo | `204` · Sem corpo |
+| `GET` | `/api/terrenos` | Listar terrenos | Sem corpo | `200` · `[{"id":"<terrenoId>","nome":"Pasto Norte","periodoDescanso":21,"status":"DISPONIVEL"}]` |
+| `GET` | `/api/terrenos/:id` | Consultar um terreno | `:id` do terreno | `200` · `{"id":"<terrenoId>","nome":"Pasto Norte","periodoDescanso":21,"status":"DISPONIVEL","disponivelEm":null}` |
+| `POST` | `/api/terrenos` | Cadastrar terreno | `{"nome":"Pasto Norte","periodoDescanso":21}` | `201` · `{"id":"<terrenoId>","nome":"Pasto Norte","periodoDescanso":21,"status":"DISPONIVEL"}` |
+| `PATCH` | `/api/terrenos/:id` | Editar terreno | `:id` do terreno e `{"periodoDescanso":28}` | `200` · `{"id":"<terrenoId>","nome":"Pasto Norte","periodoDescanso":28}` |
+| `DELETE` | `/api/terrenos/:id` | Inativar terreno | `:id` do terreno, sem corpo | `204` · Sem corpo |
+| `POST` | `/api/ocupacoes` | Alocar ou mover um grupo | `{"grupoId":"<grupoId>","terrenoId":"<terrenoId>"}` | `201` · `{"id":"<ocupacaoId>","grupoId":"<grupoId>","terrenoId":"<terrenoId>","dataEntrada":"2026-12-03T16:00:00.000Z","dataSaida":null}` |
+| `GET` | `/api/ocupacoes/:id` | Consultar uma ocupação | `:id` da ocupação | `200` · `{"id":"<ocupacaoId>","grupo":{"nome":"Lote A"},"terreno":{"nome":"Pasto Norte"}}` |
+| `GET` | `/api/grupos/:id/ocupacao/atual` | Consultar o terreno atual do grupo | `:id` do grupo | `200` · `{"id":"<ocupacaoId>","terreno":{"nome":"Pasto Norte"},"dataSaida":null}` |
+| `GET` | `/api/terrenos/:id/ocupacao/atual` | Consultar o grupo que ocupa o terreno | `:id` do terreno | `200` · `{"id":"<ocupacaoId>","grupo":{"nome":"Lote A"},"dataSaida":null}` |
+| `GET` | `/api/grupos/:id/ocupacoes` | Consultar o histórico do grupo | `:id` do grupo | `200` · `[{"id":"<ocupacaoId>","terreno":{"nome":"Pasto Norte"}}]` |
+| `GET` | `/api/terrenos/:id/ocupacoes` | Consultar o histórico do terreno | `:id` do terreno | `200` · `[{"id":"<ocupacaoId>","grupo":{"nome":"Lote A"}}]` |
 
-As rotas exatas, os contratos de entrada e saída e os códigos de resposta deverão ser complementados conforme a documentação da API.
+Exemplo de erro no login com credenciais incorretas (`401`): `{"mensagem":"Email ou senha inválidos."}`
+
+A documentação completa dos contratos está no Swagger em `http://localhost:3000/api-docs`, com a API em execução.
 
 #### Validações
 
@@ -98,6 +107,20 @@ O aplicativo usa React Hook Form e Zod para validar os campos antes de enviar os
 | Confirmar senha | Obrigatório | `Confirme sua senha.` |
 | Confirmar senha | Deve ser igual à senha informada | `As senhas não coincidem.` |
 
+##### Grupos, terrenos e movimentações
+
+| Fluxo | Regra | Mensagem no app |
+| --- | --- | --- |
+| Grupo | O nome é obrigatório. | `Informe o nome do grupo.` |
+| Grupo | A quantidade de animais é obrigatória. | `Informe a quantidade de animais.` |
+| Grupo | A quantidade deve ser um número inteiro maior ou igual a zero. | `A quantidade deve ser um número inteiro não negativo.` |
+| Terreno | O nome é obrigatório. | `Informe o nome do terreno.` |
+| Terreno | O período de descanso é obrigatório. | `Informe o período de descanso.` |
+| Terreno | O período de descanso deve ser um número inteiro maior ou igual a zero. | `Informe um número inteiro maior ou igual a zero.` |
+| Terreno | O período de descanso não pode ultrapassar `2147483647` dias. | `Período de descanso muito grande.` |
+| Movimentação | O grupo e o terreno devem ter identificadores válidos. | `Dados da movimentação inválidos.` |
+| Movimentação | O terreno de destino deve estar disponível e ser diferente do terreno atual do grupo. | `Terreno indisponível`. O app orienta a selecionar outro terreno. |
+
 ##### Erros de API e conexão
 
 | Fluxo | Situação | Resposta do aplicativo |
@@ -107,6 +130,10 @@ O aplicativo usa React Hook Form e Zod para validar os campos antes de enviar os
 | Login ou cadastro | O app não consegue se comunicar com a API | Exibe `Não foi possível estabelecer comunicação com o servidor.` |
 | Restauração da sessão | A API rejeita o token salvo (`401`) | Encerra a sessão e direciona o usuário para o login. |
 | Restauração da sessão | Falha de conexão ao consultar o perfil | Exibe `Não foi possível restaurar sua sessão` e oferece o botão `Tentar novamente`. |
+| Cadastro ou edição de grupo ou terreno | A API rejeita os campos enviados (`400`) | Exibe a mensagem de validação devolvida pela API. |
+| Exclusão de grupo ou terreno | Existe uma ocupação ativa (`409`) | O modal informa que o registro não pode ser inativado enquanto estiver em ocupação. |
+| Consulta de ocupação atual | O grupo não possui terreno alocado (`404` na consulta de ocupação) | Mostra `Sem terreno alocado` nos detalhes do grupo. |
+| Movimentação | A API rejeita o registro com `400` ou `404` | Exibe o erro no formulário de confirmação. Quando a resposta não traz `mensagem` ou `message`, o app usa `Dados inválidos.` para `400` e `Recurso não encontrado.` para `404`. |
 
 #### Persistência
 
