@@ -30,17 +30,9 @@ export function Header({ variant = 'default' }: IHeaderProps) {
 
   function handleLogout() {
     setIsOpen(false);
-    Alert.alert('Sair da conta', 'Deseja realmente encerrar sua sessão?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Sair',
-        style: 'destructive',
-        onPress: () =>
-          logout.mutate(undefined, {
-            onError: () => Alert.alert('Erro', 'Não foi possível concluir a saída da conta.'),
-          }),
-      },
-    ]);
+    logout.mutate(undefined, {
+      onError: () => Alert.alert('Erro', 'Não foi possível concluir a saída da conta.'),
+    });
   }
 
   return (
